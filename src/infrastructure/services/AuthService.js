@@ -74,7 +74,7 @@ export const AuthService = {
               createdAt: user.createdAt
             });
           } else {
-            reject(new Error('Invalid email or password. Use: admin@legal.com, advocate@legal.com, or client@legal.com with password123'));
+            reject(new Error('Invalid email or password. Use: admin@legal.com, advocate@legal.com, or client@legal.com with password123 or admin123'));
           }
         }, 1000);
       });
