@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useOutletContext, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
 import { 
   Users, 
   Calendar, 
@@ -36,15 +38,18 @@ const INITIAL_PAST = [
 export default function AdvocateConsultationsPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user } = useAuth()
+  const { isDemoMode, guardDemoAction } = useDemo()
   const navigate = useNavigate()
 
   // State Management
   const [requests, setRequests] = useState(() => {
+    if (isDemoMode) return INITIAL_REQUESTS
     const saved = localStorage.getItem('advocate_consult_requests')
     return saved ? JSON.parse(saved) : INITIAL_REQUESTS
   })
   
   const [upcoming, setUpcoming] = useState(() => {
+    if (isDemoMode) return INITIAL_UPCOMING
     const saved = localStorage.getItem('advocate_consult_upcoming')
     return saved ? JSON.parse(saved) : INITIAL_UPCOMING
   })
@@ -52,10 +57,12 @@ export default function AdvocateConsultationsPage() {
   const [past] = useState(INITIAL_PAST)
 
   const [availableForBooking, setAvailableForBooking] = useState(() => {
+    if (isDemoMode) return true
     return localStorage.getItem('advocate_consult_available') !== 'false'
   })
 
   const [consultationFee, setConsultationFee] = useState(() => {
+    if (isDemoMode) return '1500'
     return localStorage.getItem('advocate_consult_fee') || '1500'
   })
 
@@ -64,19 +71,26 @@ export default function AdvocateConsultationsPage() {
 
   // Sync to localStorage
   useEffect(() => {
+    if (isDemoMode) return
     localStorage.setItem('advocate_consult_requests', JSON.stringify(requests))
-  }, [requests])
+  }, [requests, isDemoMode])
 
   useEffect(() => {
+    if (isDemoMode) return
     localStorage.setItem('advocate_consult_upcoming', JSON.stringify(upcoming))
-  }, [upcoming])
+  }, [upcoming, isDemoMode])
 
   useEffect(() => {
+    if (isDemoMode) return
     localStorage.setItem('advocate_consult_available', String(availableForBooking))
-  }, [availableForBooking])
+  }, [availableForBooking, isDemoMode])
 
   // Handlers
   const handleAccept = (req) => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.ACCEPT_CONSULTATION, { role: user?.role })
+      return
+    }
     setRequests(prev => prev.filter(r => r.id !== req.id))
     setUpcoming(prev => [
       ...prev,
@@ -90,6 +104,10 @@ export default function AdvocateConsultationsPage() {
   }
 
   const handleReject = (reqId, clientName) => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.DECLINE_CONSULTATION, { role: user?.role })
+      return
+    }
     if (window.confirm(`Are you sure you want to decline the request from ${clientName}?`)) {
       setRequests(prev => prev.map(r => r.id === reqId ? { ...r, status: 'Rejected' } : r))
     }
@@ -97,6 +115,10 @@ export default function AdvocateConsultationsPage() {
 
   const handleSaveSettings = (e) => {
     e.preventDefault()
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.UPDATE_CONSULT_SETTINGS, { role: user?.role })
+      return
+    }
     setConsultationFee(tempFee)
     localStorage.setItem('advocate_consult_fee', tempFee)
     setIsEditingSettings(false)
@@ -104,6 +126,10 @@ export default function AdvocateConsultationsPage() {
   }
 
   const handleStartCall = (clientName) => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.START_VIDEO_CALL, { role: user?.role })
+      return
+    }
     alert(`Initializing secure WebRTC video room. Ringing ${clientName}...`)
   }
 
@@ -292,7 +318,13 @@ export default function AdvocateConsultationsPage() {
                   <input 
                     type="checkbox" 
                     checked={availableForBooking} 
-                    onChange={e => setAvailableForBooking(e.target.checked)} 
+                    onChange={e => {
+                      if (isDemoMode) {
+                        guardDemoAction(DEMO_ACTIONS.UPDATE_CONSULT_SETTINGS, { role: user?.role })
+                        return
+                      }
+                      setAvailableForBooking(e.target.checked)
+                    }} 
                   />
                   <span className="slider"></span>
                 </label>

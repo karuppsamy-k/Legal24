@@ -2,48 +2,56 @@ import React, { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { Settings, Globe, Lock, Bell, Sliders, Database, Save, RotateCcw, Check, Eye, EyeOff, Info, HelpCircle } from 'lucide-react'
 import TopBar from '../../../shared/components/organisms/TopBar'
+import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
+import { DEMO_SETTINGS_DEFAULTS } from '../../../core/demo/demoData'
 import './settings.css'
 
-// Default values representing production defaults
-const PRODUCTION_DEFAULTS = {
-  // General
-  platformName: 'Legal',
-  supportEmail: '',
-  systemPhone: '',
-  maintenanceMode: false,
-  language: 'English',
-  timezone: 'IST (UTC+05:30)',
+const DEFAULT_SETTINGS =
+  import.meta.env.VITE_DEMO_MODE === 'true'
+    ? DEMO_SETTINGS_DEFAULTS
+    : {
+        // General
+        platformName: 'Legal',
+        supportEmail: '',
+        systemPhone: '',
+        maintenanceMode: false,
+        language: 'English',
+        timezone: 'IST (UTC+05:30)',
 
-  // Security
-  passwordExpiry: '90 Days',
-  enable2fa: false,
-  sessionTimeout: 30, // minutes
-  allowedIps: '*',
+        // Security
+        passwordExpiry: '90 Days',
+        enable2fa: false,
+        sessionTimeout: 30, // minutes
+        allowedIps: '*',
 
-  // Notifications
-  notifyAdvocateSignup: true,
-  notifyCaseEscalation: true,
-  notifyFeedback: false,
-  notifyUrgentHearingSms: true,
-  notifySystemFailureSms: true,
+        // Notifications
+        notifyAdvocateSignup: true,
+        notifyCaseEscalation: true,
+        notifyFeedback: false,
+        notifyUrgentHearingSms: true,
+        notifySystemFailureSms: true,
 
-  // Portal Control
-  autoApproveAdvocates: false,
-  minConsultationFee: 500,
-  platformFeePercent: 15,
-  maxActiveCasesPerClient: 10,
+        // Portal Control
+        autoApproveAdvocates: false,
+        minConsultationFee: 500,
+        platformFeePercent: 15,
+        maxActiveCasesPerClient: 10,
 
-  // Integrations
-  paymentGatewayMode: 'Sandbox',
-  razorpayKey: 'rzp_test_K29sDklas129a',
-  twilioSid: 'AC2a838fac8d2039a0ef3b40a3f90e8',
-  s3BucketName: 'legal-document-vault-prod'
-}
+        // Integrations
+        paymentGatewayMode: 'Sandbox',
+        razorpayKey: 'rzp_test_K29sDklas129a',
+        twilioSid: 'AC2a838fac8d2039a0ef3b40a3f90e8',
+        s3BucketName: 'legal-document-vault-prod',
+      }
 
 export default function SettingsPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
+  const { user } = useAuth()
+  const { isDemoMode, guardDemoAction } = useDemo()
   const [activeTab, setActiveTab] = useState('general')
-  const [settings, setSettings] = useState({ ...PRODUCTION_DEFAULTS })
+  const [settings, setSettings] = useState(() => ({ ...DEFAULT_SETTINGS }))
   const [showToast, setShowToast] = useState(false)
   const [toastMessage, setToastMessage] = useState('')
   const [showRazorpayKey, setShowRazorpayKey] = useState(false)
@@ -58,6 +66,10 @@ export default function SettingsPage() {
 
   const handleSave = (e) => {
     e.preventDefault()
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.SAVE_SETTINGS, { role: user?.role })
+      return
+    }
     // Simulate API saving
     setToastMessage('Settings saved successfully!')
     setShowToast(true)
@@ -67,8 +79,12 @@ export default function SettingsPage() {
   }
 
   const handleReset = () => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.RESET_SETTINGS, { role: user?.role })
+      return
+    }
     if (window.confirm('Are you sure you want to reset all settings to production defaults?')) {
-      setSettings({ ...PRODUCTION_DEFAULTS })
+      setSettings({ ...DEFAULT_SETTINGS })
       setToastMessage('Reset to production defaults!')
       setShowToast(true)
       setTimeout(() => {
@@ -133,7 +149,7 @@ export default function SettingsPage() {
 
         {/* Settings Content Panels */}
         <main className="settings-content-panel">
-          <form onSubmit={handleSave} className="settings-form">
+          <form onSubmit={handleSave} noValidate={isDemoMode} className="settings-form">
             
             {/* ── GENERAL SETTINGS ── */}
             {activeTab === 'general' && (

@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useOutletContext, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
+import { DEMO_INSTANT_REQUESTS, DEMO_CLIENT_CASE_REQUESTS } from '../../../core/demo/demoData'
 import TopBar from '../../../shared/components/organisms/TopBar'
 import { 
   LogOut, 
@@ -41,12 +44,17 @@ const RECENT_CASES = [
 export default function AdvocateDashboardPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user } = useAuth()
+  const { isDemoMode, guardDemoAction } = useDemo()
   const navigate = useNavigate()
   const [requestsCount, setRequestsCount] = useState(0)
   const [instantRequests, setInstantRequests] = useState([])
 
   // Poll for instant requests
   useEffect(() => {
+    if (isDemoMode) {
+      setInstantRequests(DEMO_INSTANT_REQUESTS)
+      return undefined
+    }
     const fetchInstantRequests = () => {
       const stored = JSON.parse(localStorage.getItem('legal_instant_requests') || '[]');
       const pending = stored.filter(req => req.status === 'Pending');
@@ -55,9 +63,13 @@ export default function AdvocateDashboardPage() {
     fetchInstantRequests();
     const interval = setInterval(fetchInstantRequests, 2000);
     return () => clearInterval(interval);
-  }, []);
+  }, [isDemoMode]);
 
   const handleAcceptInstant = (request) => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.ACCEPT_INSTANT_CONSULT, { role: user?.role });
+      return;
+    }
     // Read fresh from storage to prevent race condition
     const stored = JSON.parse(localStorage.getItem('legal_instant_requests') || '[]');
     const target = stored.find(r => r.id === request.id);
@@ -80,6 +92,10 @@ export default function AdvocateDashboardPage() {
 
   // Initialize Mock Case Requests if not exist
   useEffect(() => {
+    if (isDemoMode) {
+      setRequestsCount(DEMO_CLIENT_CASE_REQUESTS.filter(r => r.status === 'Pending Approval').length)
+      return
+    }
     const saved = localStorage.getItem('legal_case_requests')
     const savedCases = JSON.parse(localStorage.getItem('legal_cases') || '[]')
     
@@ -155,10 +171,10 @@ export default function AdvocateDashboardPage() {
     }
 
     setRequestsCount(currentRequests.length)
-  }, [])
+  }, [isDemoMode])
 
   // Dynamic user status from localStorage to sync immediately when approved by admin
-  const registeredUsers = JSON.parse(localStorage.getItem('legal_users') || '[]');
+  const registeredUsers = isDemoMode ? [] : JSON.parse(localStorage.getItem('legal_users') || '[]');
   const dbUser = registeredUsers.find(u => u.email === user?.email);
   const status = dbUser ? dbUser.status : (user?.status || 'approved');
   const isPending = status === 'pending';
@@ -172,7 +188,7 @@ export default function AdvocateDashboardPage() {
   ] : [
     { title: "Active Cases", value: "12", detail: "4 due this week", badge: "+2 New", onClick: () => navigate('/advocate-cases') },
     { title: "Upcoming Hearings", value: "5", detail: "Next: Tomorrow 10 AM", badge: "Urgent", onClick: () => navigate('/advocate-hearings') },
-    { title: "Client Messages", value: "8", detail: "3 unread", badge: "Active", onClick: () => navigate('/advocate-communication') },
+    { title: "Client Messages", value: "8", detail: "3 unread", badge: "Active", onClick: () => navigate('/advocate-messages') },
     { title: "Case Requests", value: String(requestsCount), detail: "Click to review", badge: requestsCount > 0 ? "Action Required" : "All Clear", onClick: () => navigate('/advocate-cases', { state: { openRequests: true } }) },
     { title: "Total Billings", value: "₹45,200", detail: "Last 30 days", badge: "+12%", onClick: () => navigate('/advocate-payments') }
   ];

@@ -1,8 +1,9 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import './App.css'
-import { AuthProvider, useAuth } from './core/context/AuthContext'
+import { AuthProvider } from './core/context/AuthContext'
 import { ThemeProvider } from './core/context/ThemeContext'
 import { NotificationProvider } from './core/context/NotificationContext'
+import { DemoProvider } from './core/demo/DemoContext'
 import { AdminRoute, AdvocateRoute, ClientRoute, PublicRoute } from './core/routes/ProtectedRoutes'
 
 // Pages
@@ -40,10 +41,11 @@ import './modules/public/auth/auth.css'
 function App() {
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <NotificationProvider>
-          <Router>
-            <Routes>
+      <DemoProvider>
+        <AuthProvider>
+          <NotificationProvider>
+            <Router>
+              <Routes>
               {/* Public Routes */}
               <Route element={<PublicRoute />}>
                 <Route path="/" element={<LandingPage />} />
@@ -76,6 +78,7 @@ function App() {
                   <Route path="/advocate-instant-consults" element={<AdvocateInstantConsultationsPage />} />
                   <Route path="/advocate-documents" element={<AdvocateDocumentsPage />} />
                   <Route path="/advocate-messages" element={<AdvocateMessagesPage />} />
+                  <Route path="/advocate-communication" element={<Navigate to="/advocate-messages" replace />} />
                   <Route path="/advocate-payments" element={<AdvocatePaymentsPage />} />
                   <Route path="/advocate-profile" element={<ProfilePage />} />
                 </Route>
@@ -99,6 +102,7 @@ function App() {
           </Router>
         </NotificationProvider>
       </AuthProvider>
+      </DemoProvider>
     </ThemeProvider>
   )
 }

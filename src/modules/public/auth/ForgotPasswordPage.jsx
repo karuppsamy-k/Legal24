@@ -3,15 +3,22 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Mail, ArrowLeft, Send, CheckCircle } from 'lucide-react';
 import { AuthService } from '../../../infrastructure/services/AuthService';
+import { useDemo } from '../../../core/demo/useDemo';
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy';
 import './auth.css';
 
 const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const { isDemoMode, guardDemoAction } = useDemo();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.PASSWORD_RESET);
+      return;
+    }
     setLoading(true);
     try {
       await AuthService.resetPassword(email);

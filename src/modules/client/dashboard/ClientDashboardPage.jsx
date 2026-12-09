@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useOutletContext, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
 import { 
   LogOut, 
   LayoutDashboard, 
@@ -33,6 +35,7 @@ const navItems = [
 export default function ClientDashboardPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user, logout } = useAuth()
+  const { isDemoMode, guardDemoAction } = useDemo()
   const navigate = useNavigate()
 
   const handleNavClick = (id) => {
@@ -112,7 +115,18 @@ export default function ClientDashboardPage() {
                 <p>Senior Associate • 12 years exp.</p>
               </div>
             </div>
-            <button className="view-calendar-btn" style={{ background: 'rgba(108,156,255,0.1)', color: '#6c9cff', border: 'none' }}>
+            <button
+              type="button"
+              className="view-calendar-btn"
+              onClick={() => {
+                if (isDemoMode) {
+                  guardDemoAction(DEMO_ACTIONS.SEND_MESSAGE, { role: user?.role })
+                  return
+                }
+                navigate('/client-consultations')
+              }}
+              style={{ background: 'rgba(108,156,255,0.1)', color: '#6c9cff', border: 'none' }}
+            >
               Message Advocate
             </button>
           </aside>

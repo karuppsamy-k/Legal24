@@ -3,6 +3,9 @@ import { useOutletContext, useNavigate } from 'react-router-dom'
 import '../dashboard/dashboard.css'
 import { useAuth } from '../../../core/context/AuthContext'
 import { useTheme } from '../../../core/context/ThemeContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
+import { DEMO_ADMIN_USERS } from '../../../core/demo/demoData'
 import { LogOut } from 'lucide-react'
 import TopBar from '../../../shared/components/organisms/TopBar'
 
@@ -17,9 +20,11 @@ export default function UsersPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user, logout } = useAuth();
   const { theme } = useTheme();
+  const { isDemoMode, guardDemoAction } = useDemo();
   const navigate = useNavigate();
 
   const [userList, setUserList] = useState(() => {
+    if (isDemoMode) return DEMO_ADMIN_USERS;
     const stored = localStorage.getItem('legal_users');
     if (stored) {
       const parsed = JSON.parse(stored);
@@ -70,6 +75,10 @@ export default function UsersPage() {
 
   const handleAddSubmit = (e) => {
     e.preventDefault();
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.ADD_USER, { role: user?.role });
+      return;
+    }
     if (!newUser.name || !newUser.email || !newUser.phone) {
       alert('Please fill out all required fields.');
       return;
@@ -95,6 +104,10 @@ export default function UsersPage() {
   };
 
   const handleRemove = (id) => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.REMOVE_USER, { role: user?.role });
+      return;
+    }
     if (window.confirm('Are you sure you want to remove this user?')) {
       const updated = userList.filter(u => u.id !== id);
       saveUsers(updated);

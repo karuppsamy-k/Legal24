@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { useOutletContext, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
+import { DEMO_CLIENT_CASES, DEMO_CLIENT_CASE_REQUESTS } from '../../../core/demo/demoData'
 import { 
   Activity, 
   ChevronRight, 
@@ -50,6 +53,7 @@ const MOCK_CASES_SEED = [
 export default function ClientCaseTrackingPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user } = useAuth()
+  const { isDemoMode, guardDemoAction } = useDemo()
   const navigate = useNavigate()
   const [isFileCaseOpen, setIsFileCaseOpen] = useState(false)
   const [selectedCase, setSelectedCase] = useState(null)
@@ -57,6 +61,7 @@ export default function ClientCaseTrackingPage() {
 
   // Local storage linked active cases
   const [cases, setCases] = useState(() => {
+    if (isDemoMode) return DEMO_CLIENT_CASES
     const saved = localStorage.getItem('legal_cases')
     if (saved) {
       const parsed = JSON.parse(saved)
@@ -74,6 +79,7 @@ export default function ClientCaseTrackingPage() {
 
   // Filing requests database linked requests
   const [requests, setRequests] = useState(() => {
+    if (isDemoMode) return DEMO_CLIENT_CASE_REQUESTS
     const saved = localStorage.getItem('legal_case_requests')
     if (saved) {
       const parsed = JSON.parse(saved)
@@ -121,6 +127,10 @@ export default function ClientCaseTrackingPage() {
 
   const handleFileCaseSubmit = (e) => {
     e.preventDefault();
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.FILE_CASE_REQUEST, { role: user?.role });
+      return;
+    }
     const formData = new FormData(e.target);
 
     // Save to request queue for Advocate dashboard approval flow
@@ -204,7 +214,20 @@ export default function ClientCaseTrackingPage() {
                     <h3 className="node-title">{step.title}</h3>
                     <p className="node-desc">{step.desc}</p>
                     {step.actionLabel && (
-                      <button className="view-btn" style={{ marginTop: '16px', display: 'flex', alignItems: 'center', gap: '8px' }} onClick={() => alert(`Accessing file attachments for: ${step.title}`)}>
+                      <button
+                        className="view-btn"
+                        style={{ marginTop: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}
+                        onClick={() => {
+                          if (isDemoMode) {
+                            guardDemoAction(DEMO_ACTIONS.CASE_MILESTONE_ACTION, {
+                              role: user?.role,
+                              customMessage: `Sample preview for "${step.title}". File downloads and court portal actions are disabled in demo mode.`,
+                            })
+                            return
+                          }
+                          alert(`Accessing file attachments for: ${step.title}`)
+                        }}
+                      >
                         <ExternalLink size={14} /> {step.actionLabel}
                       </button>
                     )}

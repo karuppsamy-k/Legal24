@@ -3,6 +3,9 @@ import { useOutletContext, useNavigate } from 'react-router-dom'
 import '../dashboard/dashboard.css'
 import { useAuth } from '../../../core/context/AuthContext'
 import { useTheme } from '../../../core/context/ThemeContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
+import { DEMO_ADMIN_ADVOCATES } from '../../../core/demo/demoData'
 import { LogOut, CheckCircle2 } from 'lucide-react'
 import TopBar from '../../../shared/components/organisms/TopBar'
 
@@ -17,9 +20,11 @@ export default function AdvocatesPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user } = useAuth();
   const { theme } = useTheme();
+  const { isDemoMode, guardDemoAction } = useDemo();
   const navigate = useNavigate();
 
   const [advocateList, setAdvocateList] = useState(() => {
+    if (isDemoMode) return DEMO_ADMIN_ADVOCATES;
     const dynamicAdvocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
     const approvedDynamic = dynamicAdvocates.filter(a => a.status === 'approved' || a.status === 'rejected');
     return [...approvedDynamic, ...advocates];
@@ -41,6 +46,10 @@ export default function AdvocatesPage() {
   });
 
   const handleBlockToggle = (id) => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.TOGGLE_ADVOCATE_BLOCK, { role: user?.role });
+      return;
+    }
     setAdvocateList(prev => prev.map(adv => {
       if (adv.id === id) {
         const nextBlockedState = !adv.isBlocked;
@@ -62,6 +71,10 @@ export default function AdvocatesPage() {
   };
 
   const handleApprove = (id) => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.APPROVE_ADVOCATE, { role: user?.role });
+      return;
+    }
     setAdvocateList(prev => prev.map(adv => {
       if (adv.id === id) {
         const updatedAdv = { ...adv, status: 'approved' };
@@ -92,6 +105,10 @@ export default function AdvocatesPage() {
 
   const handleAddSubmit = (e) => {
     e.preventDefault();
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.ADD_ADVOCATE, { role: user?.role });
+      return;
+    }
     if (!newAdvocate.name || !newAdvocate.experience || !newAdvocate.email || !newAdvocate.barCouncilId || !newAdvocate.verificationDoc) {
       alert('Please fill out all required fields, including the Bar Council Enrollment ID and verification document.');
       return;
@@ -263,11 +280,16 @@ export default function AdvocatesPage() {
                     {advocate.status === 'rejected' ? (
                       <button 
                         onClick={() => {
+                          if (isDemoMode) {
+                            handleApprove(advocate.id);
+                            return;
+                          }
                           if (window.confirm(`Are you sure you want to approve ${advocate.name}?`)) {
                             handleApprove(advocate.id);
                           }
                         }}
-                        className="btn-approve-action"
+                        className={`btn-approve-action ${isDemoMode ? 'demo-restricted-control' : ''}`}
+                        title={isDemoMode ? 'Disabled in demo mode' : undefined}
                         style={{ 
                           flex: 1, 
                           padding: '8px 12px', 
@@ -283,6 +305,10 @@ export default function AdvocatesPage() {
                     ) : (
                       <button 
                         onClick={() => {
+                          if (isDemoMode) {
+                            handleBlockToggle(advocate.id);
+                            return;
+                          }
                           const confirmText = advocate.isBlocked 
                             ? `Are you sure you want to unblock ${advocate.name}?` 
                             : `Are you sure you want to block ${advocate.name}?`;
@@ -290,7 +316,8 @@ export default function AdvocatesPage() {
                             handleBlockToggle(advocate.id);
                           }
                         }}
-                        className={advocate.isBlocked ? "btn-approve-action" : "btn-reject-action"}
+                        className={`${advocate.isBlocked ? "btn-approve-action" : "btn-reject-action"} ${isDemoMode ? 'demo-restricted-control' : ''}`}
+                        title={isDemoMode ? 'Disabled in demo mode' : undefined}
                         style={{ 
                           flex: 1, 
                           padding: '8px 12px', 
@@ -376,11 +403,11 @@ export default function AdvocatesPage() {
               <div className="modal-grid">
                 <div className="modal-grid-item" style={{ gridColumn: 'span 2' }}>
                   <span className="grid-label">Email Address</span>
-                  <span className="grid-value">{selectedAdvocate.email || `${selectedAdvocate.name.toLowerCase().replace(/advocate\s*/, '').replace(/\s+/g, '.')}@legal.com`}</span>
+                  <span className="grid-value">{selectedAdvocate.email || `${selectedAdvocate.name.toLowerCase().replace(/advocate\s*/, '').replace(/\s+/g, '.')}@${isDemoMode ? 'example.test' : 'legal.com'}`}</span>
                 </div>
                 <div className="modal-grid-item" style={{ gridColumn: 'span 2' }}>
                   <span className="grid-label">Phone Number</span>
-                  <span className="grid-value">{selectedAdvocate.phone || '+91 98765 43210'}</span>
+                  <span className="grid-value">{selectedAdvocate.phone || (isDemoMode ? 'Demo Phone (Masked)' : '+91 98765 43210')}</span>
                 </div>
               </div>
 
@@ -410,8 +437,13 @@ export default function AdvocatesPage() {
               </button>
               {selectedAdvocate.status === 'rejected' ? (
                 <button 
-                  className="modal-action-btn unblock-btn"
+                  className={`modal-action-btn unblock-btn ${isDemoMode ? 'demo-restricted-control' : ''}`}
+                  title={isDemoMode ? 'Disabled in demo mode' : undefined}
                   onClick={() => {
+                    if (isDemoMode) {
+                      handleApprove(selectedAdvocate.id);
+                      return;
+                    }
                     if (window.confirm(`Are you sure you want to approve ${selectedAdvocate.name}?`)) {
                       handleApprove(selectedAdvocate.id);
                       setSelectedAdvocate(prev => ({ ...prev, status: 'approved' }));
@@ -422,8 +454,13 @@ export default function AdvocatesPage() {
                 </button>
               ) : (
                 <button 
-                  className={`modal-action-btn ${selectedAdvocate.isBlocked ? 'unblock-btn' : 'block-btn'}`}
+                  className={`modal-action-btn ${selectedAdvocate.isBlocked ? 'unblock-btn' : 'block-btn'} ${isDemoMode ? 'demo-restricted-control' : ''}`}
+                  title={isDemoMode ? 'Disabled in demo mode' : undefined}
                   onClick={() => {
+                    if (isDemoMode) {
+                      handleBlockToggle(selectedAdvocate.id);
+                      return;
+                    }
                     const confirmText = selectedAdvocate.isBlocked 
                       ? `Are you sure you want to unblock ${selectedAdvocate.name}?` 
                       : `Are you sure you want to block ${selectedAdvocate.name}?`;

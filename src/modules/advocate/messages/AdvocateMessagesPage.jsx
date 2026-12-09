@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useOutletContext, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
 import { 
   MessageSquare, 
   Search, 
@@ -49,17 +51,27 @@ const navItems = [
 export default function AdvocateMessagesPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user, logout } = useAuth()
+  const { isDemoMode, guardDemoAction } = useDemo()
   const navigate = useNavigate()
 
   const [activeChatId, setActiveChatId] = useState(1)
   const [viewingChatMobile, setViewingChatMobile] = useState(false)
   const [typedMessage, setTypedMessage] = useState('')
+  const [chatSearch, setChatSearch] = useState('')
   const [chatMessages, setChatMessages] = useState(MOCK_MESSAGES)
 
+  const filteredChats = MOCK_CHATS.filter(chat =>
+    chat.name.toLowerCase().includes(chatSearch.toLowerCase()) ||
+    chat.lastMsg.toLowerCase().includes(chatSearch.toLowerCase())
+  )
   const activeChat = MOCK_CHATS.find(c => c.id === activeChatId) || MOCK_CHATS[0]
 
   const handleSendMessage = (e) => {
     if (e) e.preventDefault();
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.SEND_MESSAGE, { role: user?.role });
+      return;
+    }
     if (!typedMessage.trim()) return;
     
     const now = new Date();
@@ -92,8 +104,22 @@ export default function AdvocateMessagesPage() {
         onMenuClick={() => setSidebarOpen(true)}
         actions={
           <>
-            <button className="icon-button"><Phone size={20} /></button>
-            <button className="icon-button"><Video size={20} /></button>
+            <button
+              type="button"
+              className="icon-button"
+              onClick={() => isDemoMode && guardDemoAction(DEMO_ACTIONS.START_VIDEO_CALL, { role: user?.role })}
+              title={isDemoMode ? 'Disabled in demo mode' : 'Start voice call'}
+            >
+              <Phone size={20} />
+            </button>
+            <button
+              type="button"
+              className="icon-button"
+              onClick={() => isDemoMode && guardDemoAction(DEMO_ACTIONS.START_VIDEO_CALL, { role: user?.role })}
+              title={isDemoMode ? 'Disabled in demo mode' : 'Start video call'}
+            >
+              <Video size={20} />
+            </button>
           </>
         }
       />
@@ -103,11 +129,16 @@ export default function AdvocateMessagesPage() {
           <div className="chat-list-header">
             <div className="search-bar" style={{ width: '100%' }}>
               <Search size={16} />
-              <input type="text" placeholder="Search chats..." />
+              <input
+                type="text"
+                placeholder="Search chats..."
+                value={chatSearch}
+                onChange={e => setChatSearch(e.target.value)}
+              />
             </div>
           </div>
           <div className="chat-list-items">
-            {MOCK_CHATS.map(chat => (
+            {filteredChats.map(chat => (
               <div 
                 key={chat.id} 
                 className={`chat-item ${chat.id === activeChatId ? 'active' : ''}`}
@@ -157,7 +188,15 @@ export default function AdvocateMessagesPage() {
           </div>
 
           <form onSubmit={handleSendMessage} className="chat-input-area">
-            <button type="button" className="icon-only" style={{ color: '#94a3b8' }}><Paperclip size={20} /></button>
+            <button
+              type="button"
+              className="icon-only"
+              onClick={() => isDemoMode && guardDemoAction(DEMO_ACTIONS.UPLOAD_DOCUMENT, { role: user?.role })}
+              title={isDemoMode ? 'Disabled in demo mode' : 'Attach file'}
+              style={{ color: '#94a3b8' }}
+            >
+              <Paperclip size={20} />
+            </button>
             <div className="chat-input-wrapper">
               <input 
                 type="text" 

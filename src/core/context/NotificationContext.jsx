@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import { useAuth } from './AuthContext'
 import { Notification } from '../models'
+import { isDemoModeEnabled } from '../demo/demoConfig'
+import { DEMO_NOTIFICATIONS_BY_ROLE } from '../demo/demoData'
 
 const NotificationContext = createContext()
 
@@ -132,8 +134,19 @@ export const NotificationProvider = ({ children }) => {
   useEffect(() => {
     if (user && user.role) {
       const role = user.role.toLowerCase()
-      const mockData = buildMockNotifications()
-      setNotifications(mockData[role] || [])
+      if (isDemoModeEnabled()) {
+        const demoItems = (DEMO_NOTIFICATIONS_BY_ROLE[role] || []).map(
+          (item) =>
+            new Notification({
+              ...item,
+              createdAt: new Date(Date.now() - item.offsetMinutes * 60 * 1000).toISOString(),
+            })
+        )
+        setNotifications(demoItems)
+      } else {
+        const mockData = buildMockNotifications()
+        setNotifications(mockData[role] || [])
+      }
     } else {
       setNotifications([])
       setIsOpen(false)

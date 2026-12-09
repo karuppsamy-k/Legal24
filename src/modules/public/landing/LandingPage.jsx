@@ -2,18 +2,40 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Shield, Users, CheckCircle, ArrowRight, MessageSquare, PhoneCall, Star, Globe, MessageCircle, AtSign, Send, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../../../core/context/ThemeContext';
+import { useDemo } from '../../../core/demo/useDemo';
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy';
 import ChatBot from '../../../shared/components/organisms/ChatBot/ChatBot';
 import './landing.css';
 
 export default function LandingPage() {
   const { theme, toggleTheme } = useTheme();
+  const { isDemoMode, guardDemoAction, showDemoNotice } = useDemo();
   const [isInstantModalOpen, setIsInstantModalOpen] = useState(false);
   const [mobileNumber, setMobileNumber] = useState('');
 
   const handleInstantSubmit = (e) => {
     e.preventDefault();
     if (!mobileNumber || mobileNumber.length < 5) {
-      alert('Please enter a valid mobile number.');
+      if (isDemoMode) {
+        showDemoNotice({
+          title: 'Validation Check',
+          message: 'Please enter a valid mobile number to preview the Instant Consult simulation.',
+          variant: 'restricted',
+        });
+      } else {
+        alert('Please enter a valid mobile number.');
+      }
+      return;
+    }
+
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.INSTANT_CONSULT, {
+        customMessage: `Simulated Instant Consult request for ${mobileNumber}. In the live platform, available advocates are notified immediately. No SMS, call, or database record was created.`,
+        onSimulate: () => {
+          setIsInstantModalOpen(false);
+          setMobileNumber('');
+        },
+      });
       return;
     }
     
@@ -30,6 +52,12 @@ export default function LandingPage() {
     alert('Your Instant Consultation request has been broadcasted to all available advocates! They will contact you shortly.');
     setIsInstantModalOpen(false);
     setMobileNumber('');
+  };
+
+  const handleDemoSocialClick = (e) => {
+    if (!isDemoMode) return;
+    e.preventDefault();
+    guardDemoAction(DEMO_ACTIONS.SOCIAL_LINK);
   };
 
   return (
@@ -219,10 +247,10 @@ export default function LandingPage() {
               Transforming legal engagement for citizens, empowering advocates, and inspiring students across the nation.
             </p>
             <div className="footer-socials">
-              <a href="#" className="social-icon"><Globe size={18} /></a>
-              <a href="#" className="social-icon"><MessageCircle size={18} /></a>
-              <a href="#" className="social-icon"><AtSign size={18} /></a>
-              <a href="#" className="social-icon"><Send size={18} /></a>
+              <a href="#" onClick={handleDemoSocialClick} className="social-icon" aria-label="Website"><Globe size={18} /></a>
+              <a href="#" onClick={handleDemoSocialClick} className="social-icon" aria-label="Community"><MessageCircle size={18} /></a>
+              <a href="#" onClick={handleDemoSocialClick} className="social-icon" aria-label="Social"><AtSign size={18} /></a>
+              <a href="#" onClick={handleDemoSocialClick} className="social-icon" aria-label="Updates"><Send size={18} /></a>
             </div>
           </div>
 

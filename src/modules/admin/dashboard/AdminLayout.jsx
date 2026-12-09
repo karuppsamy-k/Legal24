@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
 import Sidebar from '../../../shared/components/organisms/Sidebar'
 import NotificationDrawer from '../../../shared/components/organisms/NotificationDrawer'
 import { LayoutDashboard, ShieldCheck, Users, Briefcase, BarChart3, MessageCircle, Settings } from 'lucide-react'
@@ -19,6 +20,7 @@ const navItems = [
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const { user, logout } = useAuth()
+  const { isDemoMode } = useDemo()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -30,7 +32,7 @@ export default function AdminLayout() {
   }
 
   const handleLogout = () => {
-    if (window.confirm('Are you sure you want to logout?')) {
+    if (isDemoMode || window.confirm('Are you sure you want to logout?')) {
       logout()
     }
   }
@@ -38,7 +40,7 @@ export default function AdminLayout() {
   return (
     <div className="dashboard-shell">
       <Sidebar 
-        brandSub="Admin Portal"
+        brandSub={isDemoMode ? 'Admin Portal (Demo)' : 'Admin Portal'}
         user={user}
         navItems={navItems}
         onNavClick={handleNavClick}

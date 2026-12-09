@@ -4,6 +4,9 @@ import StatCard from '../../../shared/components/organisms/StatCard.jsx'
 import './dashboard.css'
 import { useDashboard } from '../../../core/hooks/useDashboard.js'
 import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
+import { DEMO_INSTANT_REQUESTS } from '../../../core/demo/demoData'
 import { LogOut, Users, Briefcase, FileText, ChevronDown, BarChart2, TrendingUp, PieChart, Target, ChevronLeft, ChevronRight, Bell, PhoneCall } from 'lucide-react'
 import TopBar from '../../../shared/components/organisms/TopBar'
 
@@ -366,10 +369,15 @@ export default function DashboardPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { data, loading } = useDashboard();
   const { user, logout } = useAuth();
+  const { isDemoMode, guardDemoAction } = useDemo();
   const navigate = useNavigate();
   const [instantRequests, setInstantRequests] = useState([]);
 
   useEffect(() => {
+    if (isDemoMode) {
+      setInstantRequests(DEMO_INSTANT_REQUESTS);
+      return undefined;
+    }
     const fetchInstantRequests = () => {
       const stored = JSON.parse(localStorage.getItem('legal_instant_requests') || '[]');
       setInstantRequests(stored);
@@ -377,7 +385,7 @@ export default function DashboardPage() {
     fetchInstantRequests();
     const interval = setInterval(fetchInstantRequests, 2000);
     return () => clearInterval(interval);
-  }, []);
+  }, [isDemoMode]);
 
   const closeSidebar = () => setSidebarOpen(false)
 
@@ -561,8 +569,13 @@ export default function DashboardPage() {
               <div className="report-actions">
                 <button onClick={() => navigate('/feedbacks')} style={{ cursor: 'pointer' }}>Go to Feedbacks</button>
                 <button 
-                  className="outline"
+                  className={`outline ${isDemoMode ? 'demo-restricted-control' : ''}`}
+                  title={isDemoMode ? 'Disabled in demo mode' : undefined}
                   onClick={() => {
+                    if (isDemoMode) {
+                      guardDemoAction(DEMO_ACTIONS.RESOLVE_FEEDBACK, { role: user?.role });
+                      return;
+                    }
                     const stored = localStorage.getItem('legal_feedbacks');
                     if (stored) {
                       const list = JSON.parse(stored);
@@ -583,8 +596,15 @@ export default function DashboardPage() {
               <div className="report-actions">
                 <button onClick={() => navigate('/reports')} style={{ cursor: 'pointer' }}>Go to Reports</button>
                 <button 
-                  className="outline"
-                  onClick={() => alert('Monthly report archived successfully!')}
+                  className={`outline ${isDemoMode ? 'demo-restricted-control' : ''}`}
+                  title={isDemoMode ? 'Disabled in demo mode' : undefined}
+                  onClick={() => {
+                    if (isDemoMode) {
+                      guardDemoAction(DEMO_ACTIONS.RESOLVE_FEEDBACK, { role: user?.role });
+                      return;
+                    }
+                    alert('Monthly report archived successfully!');
+                  }}
                   style={{ cursor: 'pointer' }}
                 >
                   Resolve

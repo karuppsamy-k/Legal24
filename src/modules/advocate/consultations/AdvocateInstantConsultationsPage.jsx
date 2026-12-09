@@ -1,23 +1,41 @@
 import { useState, useEffect } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
+import { DEMO_INSTANT_REQUESTS } from '../../../core/demo/demoData'
 import TopBar from '../../../shared/components/organisms/TopBar'
 import { PhoneCall, CheckCircle } from 'lucide-react'
 
 export default function AdvocateInstantConsultationsPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user } = useAuth()
+  const { isDemoMode, guardDemoAction } = useDemo()
   const [activeTab, setActiveTab] = useState('active') // 'active', 'completed'
   const [history, setHistory] = useState([])
 
   useEffect(() => {
+    if (isDemoMode) {
+      setHistory(
+        DEMO_INSTANT_REQUESTS.map((r) => ({
+          ...r,
+          status: 'Confirmed',
+          handledBy: user?.name || 'Demo Advocate',
+        }))
+      )
+      return
+    }
     const stored = JSON.parse(localStorage.getItem('legal_instant_requests') || '[]')
     // Filter for requests handled by THIS advocate
     const handledByMe = stored.filter(req => req.handledBy === (user?.name || 'Advocate'))
     setHistory(handledByMe)
-  }, [user])
+  }, [user, isDemoMode])
 
   const handleMarkCompleted = (id) => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.COMPLETE_INSTANT_CONSULT, { role: user?.role })
+      return
+    }
     if (window.confirm("Mark this consultation as completed?")) {
       const stored = JSON.parse(localStorage.getItem('legal_instant_requests') || '[]')
       const updated = stored.map(req => req.id === id ? { ...req, status: 'Completed' } : req)

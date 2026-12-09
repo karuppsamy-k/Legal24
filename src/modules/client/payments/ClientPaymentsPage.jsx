@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useOutletContext, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
 import { 
   CreditCard, 
   Download, 
@@ -40,6 +42,7 @@ const navItems = [
 export default function ClientPaymentsPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user, logout } = useAuth()
+  const { isDemoMode, guardDemoAction } = useDemo()
   const navigate = useNavigate()
 
   const handleNavClick = (id) => {
@@ -66,7 +69,14 @@ export default function ClientPaymentsPage() {
           <section className="invoice-section fade-up delay-1">
             <div className="panel-header" style={{ marginBottom: '20px' }}>
               <h2>Recent Invoices</h2>
-              <button className="summary-action">Download All</button>
+              <button
+                type="button"
+                className={`summary-action ${isDemoMode ? 'demo-restricted-control' : ''}`}
+                title={isDemoMode ? 'Disabled in demo mode' : undefined}
+                onClick={() => isDemoMode && guardDemoAction(DEMO_ACTIONS.DOWNLOAD_DOCUMENT, { role: user?.role })}
+              >
+                Download All
+              </button>
             </div>
             
             <div className="invoice-list">
@@ -84,9 +94,24 @@ export default function ClientPaymentsPage() {
                     <span className={`invoice-status ${inv.status}`}>{inv.status}</span>
                   </div>
                   <div className="row-actions" style={{ marginLeft: '24px' }}>
-                    <button className="icon-only"><Download size={16} /></button>
+                    <button
+                      type="button"
+                      className="icon-only"
+                      title={isDemoMode ? 'Disabled in demo mode' : 'Download invoice'}
+                      onClick={() => isDemoMode && guardDemoAction(DEMO_ACTIONS.DOWNLOAD_DOCUMENT, { role: user?.role })}
+                    >
+                      <Download size={16} />
+                    </button>
                     {inv.status === 'unpaid' && (
-                      <button className="summary-action" style={{ background: '#6c9cff', color: '#fff' }}>Pay</button>
+                      <button
+                        type="button"
+                        className={`summary-action ${isDemoMode ? 'demo-restricted-control' : ''}`}
+                        title={isDemoMode ? 'Disabled in demo mode' : undefined}
+                        onClick={() => isDemoMode && guardDemoAction(DEMO_ACTIONS.PAY_INVOICE, { role: user?.role })}
+                        style={{ background: '#6c9cff', color: '#fff' }}
+                      >
+                        Pay
+                      </button>
                     )}
                   </div>
                 </div>
@@ -105,7 +130,11 @@ export default function ClientPaymentsPage() {
                   </div>
                   <ChevronRight size={16} color="#64748b" />
                 </div>
-                <div className="method-card">
+                <div
+                  className="method-card"
+                  style={{ cursor: 'pointer' }}
+                  onClick={() => isDemoMode && guardDemoAction(DEMO_ACTIONS.PAY_INVOICE, { role: user?.role })}
+                >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <div style={{ width: '36px', height: '24px', background: 'rgba(255,255,255,0.1)', borderRadius: '4px' }} />
                     <span style={{ color: '#94a3b8', fontSize: '14px' }}>Add New Method</span>

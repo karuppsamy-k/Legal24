@@ -1,5 +1,11 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { AuthService } from '../../infrastructure/services/AuthService';
+import { isDemoModeEnabled } from '../demo/demoConfig';
+import {
+  getDemoSessionUser,
+  setDemoSessionUser,
+  clearDemoSessionUser,
+} from '../demo/demoData';
 
 const AuthContext = createContext();
 
@@ -7,8 +13,19 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [role, setRole] = useState(null);
   const [loading, setLoading] = useState(true);
+  const demoMode = isDemoModeEnabled();
 
   useEffect(() => {
+    if (demoMode) {
+      const demoUser = getDemoSessionUser();
+      if (demoUser) {
+        setUser(demoUser);
+        setRole(demoUser.role);
+      }
+      setLoading(false);
+      return;
+    }
+
     // Check for persisted session
     const savedUser = localStorage.getItem('legal_user');
     if (savedUser) {
@@ -17,18 +34,33 @@ export const AuthProvider = ({ children }) => {
       setRole(parsedUser.role);
     }
     setLoading(false);
-  }, []);
+  }, [demoMode]);
 
   const login = async (email, password) => {
     try {
       const userData = await AuthService.login(email, password);
       setUser(userData);
       setRole(userData.role);
-      localStorage.setItem('legal_user', JSON.stringify(userData));
+      if (demoMode) {
+        setDemoSessionUser(userData);
+      } else {
+        localStorage.setItem('legal_user', JSON.stringify(userData));
+      }
       return userData;
     } catch (error) {
       throw error;
     }
+  };
+
+  const loginAsDemo = async (demoRole) => {
+    if (!demoMode) {
+      throw new Error('Demo login is available only when Demo Mode is enabled.');
+    }
+    const demoUser = await AuthService.loginDemoRole(demoRole);
+    setUser(demoUser);
+    setRole(demoUser.role);
+    setDemoSessionUser(demoUser);
+    return demoUser;
   };
 
   const signup = async (userData) => {
@@ -37,7 +69,11 @@ export const AuthProvider = ({ children }) => {
       // Auto-login after signup
       setUser(newUser);
       setRole(newUser.role);
-      localStorage.setItem('legal_user', JSON.stringify(newUser));
+      if (demoMode) {
+        setDemoSessionUser(newUser);
+      } else {
+        localStorage.setItem('legal_user', JSON.stringify(newUser));
+      }
       return newUser;
     } catch (error) {
       throw error;
@@ -47,7 +83,11 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     setUser(null);
     setRole(null);
-    localStorage.removeItem('legal_user');
+    if (demoMode) {
+      clearDemoSessionUser();
+    } else {
+      localStorage.removeItem('legal_user');
+    }
   };
 
   const value = {
@@ -55,6 +95,7 @@ export const AuthProvider = ({ children }) => {
     role,
     loading,
     login,
+    loginAsDemo,
     signup,
     logout,
     isAuthenticated: !!user

@@ -4,11 +4,14 @@ import { User, Shield, Key, Mail, Phone, MapPin, Save, RotateCcw, Check, Eye, Ey
 import TopBar from '../../../shared/components/organisms/TopBar'
 import '../../admin/settings/settings.css'
 import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
 import { Advocate, Client } from '../../../core/models'
 
 export default function ProfilePage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user } = useAuth()
+  const { isDemoMode, guardDemoAction } = useDemo()
   
   const [activeTab, setActiveTab] = useState('account')
   const [showToast, setShowToast] = useState(false)
@@ -48,6 +51,17 @@ export default function ProfilePage() {
     }
 
     if (user.role === 'advocate') {
+      if (isDemoMode) {
+        setProfileData({
+          ...defaultData,
+          barCouncilId: user.barCouncilId || 'DEMO/BAR/0001',
+          specialization: user.specialization || 'Civil Litigation',
+          experience: user.experience || '8 years',
+          practiceCourts: Array.isArray(user.practiceCourts) ? user.practiceCourts.join(', ') : (user.practiceCourts || 'High Court, District Court'),
+          available: true
+        })
+        return
+      }
       const advocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
       const advRecord = advocates.find(a => a.email === user.email);
       if (advRecord) {
@@ -73,7 +87,7 @@ export default function ProfilePage() {
     } else if (user.role === 'client') {
       setProfileData({
         ...defaultData,
-        clientId: user.clientId || 'CLI-88219',
+        clientId: user.clientId || (isDemoMode ? 'DEMO-CLI-101' : 'CLI-88219'),
         activeCases: 1,
         completedCases: 2,
         pendingPayments: 0
@@ -82,14 +96,14 @@ export default function ProfilePage() {
       // Admin
       setProfileData({
         ...defaultData,
-        designation: 'Super Administrator',
+        designation: isDemoMode ? 'Demo Administrator (Read-Only)' : 'Super Administrator',
         department: 'Compliance & Platform Security',
-        employeeId: 'LEG-ADM-001',
-        officeLocation: 'Headquarters',
+        employeeId: isDemoMode ? 'DEMO-ADM-001' : 'LEG-ADM-001',
+        officeLocation: isDemoMode ? 'Demo Environment (Read-Only)' : 'Headquarters',
         dateJoined: '12 May 2026'
       })
     }
-  }, [user])
+  }, [user, isDemoMode])
 
   const [passwordData, setPasswordData] = useState({
     currentPassword: '',
@@ -116,6 +130,11 @@ export default function ProfilePage() {
 
   const handleSaveProfile = (e) => {
     e.preventDefault()
+
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.PROFILE_UPDATE, { role: user?.role })
+      return
+    }
 
     // Save to local session
     const updatedUser = { ...user, name: profileData.fullName, phone: profileData.phone }
@@ -166,6 +185,10 @@ export default function ProfilePage() {
 
   const handleSavePassword = (e) => {
     e.preventDefault()
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.PASSWORD_UPDATE, { role: user?.role })
+      return
+    }
     if (passwordData.newPassword !== passwordData.confirmPassword) {
       alert('New password and confirm password do not match!')
       return
@@ -177,6 +200,10 @@ export default function ProfilePage() {
   }
 
   const handleResetProfile = () => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.PROFILE_UPDATE, { role: user?.role })
+      return
+    }
     if (window.confirm('Are you sure you want to reset profile fields?')) {
       window.location.reload()
     }
@@ -270,6 +297,10 @@ export default function ProfilePage() {
                   <button 
                     type="button" 
                     onClick={() => {
+                      if (isDemoMode) {
+                        guardDemoAction(DEMO_ACTIONS.CHANGE_AVATAR, { role: user?.role })
+                        return
+                      }
                       const newUrl = prompt('Enter image URL:', profileData.avatar)
                       if (newUrl) handleInputChange('avatar', newUrl)
                     }}

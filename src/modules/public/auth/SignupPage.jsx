@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { User, Mail, Phone, Lock, CheckCircle2, Sun, Moon, Briefcase, Award, Building, BookOpen } from 'lucide-react';
 import { useAuth } from '../../../core/context/AuthContext';
 import { useTheme } from '../../../core/context/ThemeContext';
+import { useDemo } from '../../../core/demo/useDemo';
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy';
 import './auth.css';
 
 const SignupPage = () => {
@@ -25,10 +27,15 @@ const SignupPage = () => {
   const [error, setError] = useState('');
   const { signup } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { isDemoMode, guardDemoAction } = useDemo();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.SIGNUP);
+      return;
+    }
     if (formData.password !== formData.confirmPassword) {
       return setError('Passwords do not match');
     }
@@ -86,6 +93,17 @@ const SignupPage = () => {
         </div>
 
         <form className="auth-form" onSubmit={handleSubmit}>
+          {isDemoMode && (
+            <div className="demo-auth-box" style={{ marginTop: 0, marginBottom: '6px' }}>
+              <div className="demo-auth-box-header">
+                <strong>Registration Preview Only</strong>
+                <span className="demo-version-pill">Demo</span>
+              </div>
+              <p style={{ marginBottom: 0 }}>
+                You can preview all Client and Advocate registration fields here. Creating real accounts is disabled in demo mode.
+              </p>
+            </div>
+          )}
           {error && (
             <div style={{ padding: '12px', background: 'rgba(239, 68, 68, 0.1)', color: '#f87171', borderRadius: '10px', fontSize: '14px' }}>
               {error}

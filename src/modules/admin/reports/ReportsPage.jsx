@@ -3,6 +3,9 @@ import { useOutletContext, useNavigate, useLocation } from 'react-router-dom'
 import '../dashboard/dashboard.css'
 import { useAuth } from '../../../core/context/AuthContext'
 import { useTheme } from '../../../core/context/ThemeContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
+import { DEMO_INSTANT_REQUESTS } from '../../../core/demo/demoData'
 import { LogOut, FileText, Download, TrendingUp, Users, Briefcase } from 'lucide-react'
 import TopBar from '../../../shared/components/organisms/TopBar'
 import { Case, MockDataProvider, CASE_STATUS } from '../../../core/models'
@@ -50,6 +53,7 @@ export default function ReportsPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user } = useAuth();
   const { theme } = useTheme();
+  const { isDemoMode, guardDemoAction } = useDemo();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -59,6 +63,10 @@ export default function ReportsPage() {
   const [instantRequests, setInstantRequests] = useState([]);
   
   useEffect(() => {
+    if (isDemoMode) {
+      setInstantRequests(DEMO_INSTANT_REQUESTS);
+      return undefined;
+    }
     const fetchInstantRequests = () => {
       const stored = JSON.parse(localStorage.getItem('legal_instant_requests') || '[]');
       setInstantRequests(stored);
@@ -66,7 +74,7 @@ export default function ReportsPage() {
     fetchInstantRequests();
     const interval = setInterval(fetchInstantRequests, 2000);
     return () => clearInterval(interval);
-  }, []);
+  }, [isDemoMode]);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -254,7 +262,15 @@ export default function ReportsPage() {
                     ← Back to Chart
                   </button>
                 )}
-                <button type="button" style={{ padding: '8px 16px', background: 'var(--accent-blue)', border: 'none', borderRadius: '6px', color: '#fff', cursor: 'pointer', fontWeight: '600' }}>📥 Export Report</button>
+                <button
+                  type="button"
+                  onClick={() => isDemoMode && guardDemoAction(DEMO_ACTIONS.EXPORT_REPORT, { role: user?.role })}
+                  className={isDemoMode ? 'demo-restricted-control' : undefined}
+                  title={isDemoMode ? 'Disabled in demo mode' : undefined}
+                  style={{ padding: '8px 16px', background: 'var(--accent-blue)', border: 'none', borderRadius: '6px', color: '#fff', cursor: 'pointer', fontWeight: '600' }}
+                >
+                  📥 Export Report
+                </button>
               </div>
             </div>
 

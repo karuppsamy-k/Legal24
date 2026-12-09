@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useOutletContext, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
+import { DEMO_CLIENT_CASES, DEMO_CLIENT_CASE_REQUESTS } from '../../../core/demo/demoData'
 import { 
   Search, 
   Filter, 
@@ -96,16 +99,19 @@ export default function AdvocateCasesPage() {
   const [activeFilter, setActiveFilter] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
   const { user, logout } = useAuth()
+  const { isDemoMode, guardDemoAction } = useDemo()
   const navigate = useNavigate()
   const location = useLocation()
 
   // State Management
   const [cases, setCases] = useState(() => {
+    if (isDemoMode) return DEMO_CLIENT_CASES
     const saved = localStorage.getItem('legal_cases')
     return saved ? JSON.parse(saved) : MOCK_CASES
   })
 
   const [caseRequests, setCaseRequests] = useState(() => {
+    if (isDemoMode) return DEMO_CLIENT_CASE_REQUESTS
     const saved = localStorage.getItem('legal_case_requests')
     const savedCases = JSON.parse(localStorage.getItem('legal_cases') || '[]')
     let currentRequests = saved ? JSON.parse(saved) : []
@@ -136,12 +142,14 @@ export default function AdvocateCasesPage() {
 
   // Sync to localStorage
   useEffect(() => {
+    if (isDemoMode) return
     localStorage.setItem('legal_cases', JSON.stringify(cases))
-  }, [cases])
+  }, [cases, isDemoMode])
 
   useEffect(() => {
+    if (isDemoMode) return
     localStorage.setItem('legal_case_requests', JSON.stringify(caseRequests))
-  }, [caseRequests])
+  }, [caseRequests, isDemoMode])
 
   useEffect(() => {
     if (selectedCase) {
@@ -173,6 +181,10 @@ export default function AdvocateCasesPage() {
 
   // Handlers
   const handleAcceptRequest = (req) => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.ACCEPT_CASE_REQUEST, { role: user?.role })
+      return
+    }
     const newCase = {
       id: 'C-' + Math.floor(230 + Math.random() * 50),
       title: req.title,
@@ -190,6 +202,10 @@ export default function AdvocateCasesPage() {
   }
 
   const handleRejectRequest = (reqId, client) => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.REJECT_CASE_REQUEST, { role: user?.role })
+      return
+    }
     if (window.confirm(`Are you sure you want to decline the case filing request from ${client}?`)) {
       setCaseRequests(prev => prev.map(r => r.id === reqId ? { ...r, status: 'Rejected' } : r))
     }
@@ -197,6 +213,10 @@ export default function AdvocateCasesPage() {
 
   const handleCreateNewCase = (e) => {
     e.preventDefault()
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.CREATE_CASE, { role: user?.role })
+      return
+    }
     const formData = new FormData(e.target)
     const newCase = {
       id: 'C-' + Math.floor(230 + Math.random() * 50),
@@ -216,6 +236,10 @@ export default function AdvocateCasesPage() {
 
   const handleSaveCaseDetails = (e) => {
     e.preventDefault()
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.UPDATE_CASE, { role: user?.role })
+      return
+    }
     setCases(prev => prev.map(c => {
       if (c.id === selectedCase.id) {
         return {
@@ -233,6 +257,10 @@ export default function AdvocateCasesPage() {
   }
 
   const handleDeleteCase = (caseId) => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.DELETE_CASE, { role: user?.role })
+      return
+    }
     if (window.confirm(`Are you sure you want to delete case ${caseId} from your records?`)) {
       setCases(prev => prev.filter(c => c.id !== caseId))
       setSelectedCase(null)

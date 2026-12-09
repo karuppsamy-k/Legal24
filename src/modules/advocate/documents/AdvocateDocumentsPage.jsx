@@ -36,6 +36,11 @@ export default function AdvocateDocumentsPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const [searchQuery, setSearchQuery] = useState('')
+  const filteredDocs = MOCK_DOCS.filter(doc =>
+    doc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    doc.type.toLowerCase().includes(searchQuery.toLowerCase())
+  )
 
   const handleLogout = () => {
     if (window.confirm('Are you sure you want to logout?')) {
@@ -56,11 +61,16 @@ export default function AdvocateDocumentsPage() {
           <section className="docs-main-panel fade-up">
             <div className="search-bar" style={{ marginBottom: '24px', maxWidth: '100%' }}>
               <Search size={18} />
-              <input type="text" placeholder="Search for documents..." />
+              <input
+                type="text"
+                placeholder="Search for documents..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+              />
             </div>
 
             <div className="docs-grid">
-              {MOCK_DOCS.map((doc, idx) => (
+              {filteredDocs.map((doc, idx) => (
                 <div key={doc.id} className="doc-card fade-up" style={{ animationDelay: `${idx * 0.05}s` }}>
                   <div className="doc-icon">
                     <FileText size={24} />

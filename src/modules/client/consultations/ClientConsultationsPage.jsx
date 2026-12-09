@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { useOutletContext, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
+import { DEMO_CHATBOT_ADVOCATES } from '../../../core/demo/demoData'
 import { 
   Calendar, 
   Search, 
@@ -42,9 +45,20 @@ const navItems = [
 export default function ClientConsultationsPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user, logout } = useAuth()
+  const { isDemoMode, guardDemoAction, showDemoNotice } = useDemo()
   const navigate = useNavigate()
 
   const [expertsList] = useState(() => {
+    if (isDemoMode) {
+      return DEMO_CHATBOT_ADVOCATES.map(a => ({
+        id: a.id,
+        name: a.name,
+        specialty: a.specialty,
+        experience: `${a.experience}+ Years`,
+        rating: a.rating,
+        price: a.priceLabel
+      }))
+    }
     const dynamicAdvocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
     const approvedDynamic = dynamicAdvocates
       .filter(a => a.status === 'approved')
@@ -67,23 +81,25 @@ export default function ClientConsultationsPage() {
 
   // Synchronized appointment states from local storage databases
   const [pendingBookings, setPendingBookings] = useState(() => {
+    const initial = [
+      { id: 101, clientName: isDemoMode ? "Demo Client" : "Pooja Sharma", topic: "Lease Deed Verification", type: "Video Call", date: "22 May 2026", time: "10:30 AM", fee: "₹1,500", status: "pending" },
+      { id: 102, clientName: isDemoMode ? "Demo Client" : "Vikram Malhotra", topic: "Trademark Registration Process", type: "Chat Consultation", date: "23 May 2026", time: "04:00 PM", fee: "₹1,500", status: "pending" }
+    ]
+    if (isDemoMode) return initial
     const saved = localStorage.getItem('advocate_consult_requests')
     if (saved) return JSON.parse(saved)
-    const initial = [
-      { id: 101, clientName: "Pooja Sharma", topic: "Lease Deed Verification", type: "Video Call", date: "22 May 2026", time: "10:30 AM", fee: "₹1,500", status: "pending" },
-      { id: 102, clientName: "Vikram Malhotra", topic: "Trademark Registration Process", type: "Chat Consultation", date: "23 May 2026", time: "04:00 PM", fee: "₹1,500", status: "pending" }
-    ]
     localStorage.setItem('advocate_consult_requests', JSON.stringify(initial))
     return initial
   })
 
   const [confirmedBookings, setConfirmedBookings] = useState(() => {
+    const initial = [
+      { id: 201, clientName: isDemoMode ? "Demo Client" : "Amit Kumar", topic: "Property Dispute Consultation", type: "Video Call", date: "Tomorrow", time: "11:30 AM", fee: "₹1,500", status: "confirmed" },
+      { id: 202, clientName: isDemoMode ? "Demo Client" : "Sarah Jenkins", topic: "Contract Terms Advisory", type: "Video Call", date: "24 May 2026", time: "10:00 AM", fee: "₹1,500", status: "confirmed" }
+    ]
+    if (isDemoMode) return initial
     const saved = localStorage.getItem('advocate_consult_upcoming')
     if (saved) return JSON.parse(saved)
-    const initial = [
-      { id: 201, clientName: "Amit Kumar", topic: "Property Dispute Consultation", type: "Video Call", date: "Tomorrow", time: "11:30 AM", fee: "₹1,500", status: "confirmed" },
-      { id: 202, clientName: "Sarah Jenkins", topic: "Contract Terms Advisory", type: "Video Call", date: "24 May 2026", time: "10:00 AM", fee: "₹1,500", status: "confirmed" }
-    ]
     localStorage.setItem('advocate_consult_upcoming', JSON.stringify(initial))
     return initial
   })
@@ -100,7 +116,15 @@ export default function ClientConsultationsPage() {
 
   const handleBookAppointment = () => {
     if (!selectedSlot) {
-      alert('Please select a time slot first.')
+      if (isDemoMode) {
+        showDemoNotice({
+          title: 'Select Time Slot',
+          message: 'Please select a time slot first to preview the consultation booking flow.',
+          variant: 'restricted',
+        })
+      } else {
+        alert('Please select a time slot first.')
+      }
       return
     }
 
@@ -113,6 +137,21 @@ export default function ClientConsultationsPage() {
       time: selectedSlot,
       fee: selectedExpert.price,
       status: "pending"
+    }
+
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.BOOK_CONSULTATION, {
+        role: user?.role,
+        customMessage: `Simulated appointment preview with ${selectedExpert.name} at ${selectedSlot}. Added to your temporary session preview; no real booking or payment was created.`,
+        onSimulate: () => {
+          setPendingBookings(prev => [...prev, newRequest])
+          setSelectedExpert(null)
+          setSelectedSlot(null)
+          setActiveTab('appointments')
+          setSubTab('pending')
+        },
+      })
+      return
     }
 
     const currentRequests = JSON.parse(localStorage.getItem('advocate_consult_requests') || '[]')
@@ -408,7 +447,19 @@ export default function ClientConsultationsPage() {
                         <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary)' }}>{app.topic} • {app.clientName}</p>
                       </div>
                       <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginLeft: '16px' }}>
-                        <button className="icon-only" style={{ background: 'rgba(108, 156, 255, 0.1)', color: '#6c9cff', border: 'none', width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }} onClick={() => alert('Starting video call room...')}><Video size={16} /></button>
+                        <button
+                          className="icon-only"
+                          style={{ background: 'rgba(108, 156, 255, 0.1)', color: '#6c9cff', border: 'none', width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                          onClick={() => {
+                            if (isDemoMode) {
+                              guardDemoAction(DEMO_ACTIONS.START_VIDEO_CALL, { role: user?.role })
+                              return
+                            }
+                            alert('Starting video call room...')
+                          }}
+                        >
+                          <Video size={16} />
+                        </button>
                       </div>
                     </div>
                   ))

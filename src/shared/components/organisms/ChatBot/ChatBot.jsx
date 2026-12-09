@@ -2,34 +2,42 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MessageSquare, X, ChevronRight, Bot, RotateCcw, Star, SlidersHorizontal, Sparkles, Calendar } from 'lucide-react';
 import { useAuth } from '../../../../core/context/AuthContext';
+import { useDemo } from '../../../../core/demo/useDemo';
+import { DEMO_ACTIONS } from '../../../../core/demo/demoPolicy';
+import { DEMO_CHATBOT_ADVOCATES } from '../../../../core/demo/demoData';
 import { chatFlow, clientChatFlow, ADVOCATES_DATA } from './chatbotFlows';
 import './chatbot.css';
 
 // Filter helper
-function filterAdvocates(filters) {
-  const dynamicAdvocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
-  const approvedDynamic = dynamicAdvocates
-    .filter(a => a.status === 'approved')
-    .map(a => {
-      const nameParts = a.name.split(' ');
-      const initials = nameParts.map(p => p[0]).join('').toUpperCase().substring(0, 2);
-      const expNum = parseInt(a.experience) || 5;
-      return {
-        id: a.id,
-        name: `Adv. ${a.name}`,
-        initials: initials,
-        specialty: a.specialization,
-        experience: expNum,
-        rating: 5.0,
-        price: 1500,
-        priceLabel: "₹1,500/hr",
-        available: true,
-        casesWon: 0,
-        languages: ["English", "Hindi"]
-      };
-    });
+function filterAdvocates(filters, isDemoMode) {
+  let results;
+  if (isDemoMode) {
+    results = [...DEMO_CHATBOT_ADVOCATES];
+  } else {
+    const dynamicAdvocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
+    const approvedDynamic = dynamicAdvocates
+      .filter(a => a.status === 'approved')
+      .map(a => {
+        const nameParts = a.name.split(' ');
+        const initials = nameParts.map(p => p[0]).join('').toUpperCase().substring(0, 2);
+        const expNum = parseInt(a.experience) || 5;
+        return {
+          id: a.id,
+          name: `Adv. ${a.name}`,
+          initials: initials,
+          specialty: a.specialization,
+          experience: expNum,
+          rating: 5.0,
+          price: 1500,
+          priceLabel: "₹1,500/hr",
+          available: true,
+          casesWon: 0,
+          languages: ["English", "Hindi"]
+        };
+      });
 
-  let results = [...approvedDynamic, ...ADVOCATES_DATA];
+    results = [...approvedDynamic, ...ADVOCATES_DATA];
+  }
 
   if (filters.availableOnly) {
     results = results.filter(a => a.available);
@@ -192,6 +200,7 @@ function AdvocateCard({ advocate, onBook }) {
 
 export default function ChatBot() {
   const { user } = useAuth();
+  const { isDemoMode, guardDemoAction } = useDemo();
   const isClientMode = user?.role === 'client';
   const activeFlow = isClientMode ? clientChatFlow : chatFlow;
 
@@ -269,7 +278,7 @@ export default function ChatBot() {
       setTimeout(() => {
         setIsTyping(false);
         setShowFilters(false);
-        setFilteredResults(ADVOCATES_DATA);
+        setFilteredResults(isDemoMode ? DEMO_CHATBOT_ADVOCATES : ADVOCATES_DATA);
         setHistory(prev => [...prev, { type: 'bot', node: activeFlow.results_shown || { message: "Here are the advocates matching your search." } }]);
       }, 600);
       return;
@@ -282,14 +291,14 @@ export default function ChatBot() {
         setHistory(prev => [...prev, { type: 'bot', node: activeFlow[option.next] }]);
       }, 500);
     }
-  }, [navigate, activeFlow]);
+  }, [navigate, activeFlow, isDemoMode]);
 
   const handleFilterChange = (key) => {
     setFilters(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
   const handleApplyFilters = () => {
-    const results = filterAdvocates(filters);
+    const results = filterAdvocates(filters, isDemoMode);
     setShowFilters(false);
     setFilteredResults(results);
     setHistory(prev => [...prev, {
@@ -314,7 +323,19 @@ export default function ChatBot() {
     setTimeout(() => {
       setIsTyping(false);
       setHistory(prev => [...prev, { type: 'bot', node: activeFlow.booked || { message: "Booking confirmed!" } }]);
-      setTimeout(() => navigate('/client-consultations'), 1200);
+      if (isDemoMode) {
+        guardDemoAction(DEMO_ACTIONS.CHATBOT_BOOKING, {
+          role: user?.role || 'public',
+          customMessage: `Demo preview for ${advocate.name}. In the live platform, this redirects to consultation slot booking. No real appointment was created.`,
+          onSimulate: () => {
+            if (isClientMode) {
+              setTimeout(() => navigate('/client-consultations'), 600);
+            }
+          },
+        });
+      } else {
+        setTimeout(() => navigate('/client-consultations'), 1200);
+      }
     }, 600);
   };
 

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
 import Sidebar from '../../../shared/components/organisms/Sidebar'
 import NotificationDrawer from '../../../shared/components/organisms/NotificationDrawer'
 import { Clock, Briefcase, Calendar, FileText, MessageSquare, Users, CreditCard } from 'lucide-react'
@@ -20,6 +21,7 @@ const navItems = [
 export default function AdvocateLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const { user, logout } = useAuth()
+  const { isDemoMode } = useDemo()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -31,7 +33,7 @@ export default function AdvocateLayout() {
   }
 
   const handleLogout = () => {
-    if (window.confirm('Are you sure you want to logout?')) {
+    if (isDemoMode || window.confirm('Are you sure you want to logout?')) {
       logout()
     }
   }
@@ -39,7 +41,7 @@ export default function AdvocateLayout() {
   return (
     <div className="advocate-dashboard-shell">
       <Sidebar 
-        brandSub="Advocate Portal"
+        brandSub={isDemoMode ? 'Advocate Portal (Demo)' : 'Advocate Portal'}
         user={user}
         navItems={navItems}
         onNavClick={handleNavClick}

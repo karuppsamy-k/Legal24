@@ -2,6 +2,9 @@ import { useState } from 'react'
 import { useOutletContext, useNavigate } from 'react-router-dom'
 import '../dashboard/dashboard.css'
 import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
+import { DEMO_PENDING_APPROVALS } from '../../../core/demo/demoData'
 import { LogOut } from 'lucide-react'
 import TopBar from '../../../shared/components/organisms/TopBar'
 
@@ -15,15 +18,21 @@ const pendingApplications = [
 export default function ApprovalPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user } = useAuth();
+  const { isDemoMode, guardDemoAction } = useDemo();
   const navigate = useNavigate();
 
   const [apps, setApps] = useState(() => {
+    if (isDemoMode) return DEMO_PENDING_APPROVALS;
     const dynamicAdvocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
     const pendingDynamic = dynamicAdvocates.filter(a => a.status === 'pending');
     return [...pendingDynamic, ...pendingApplications];
   });
 
   const handleApprove = (app) => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.APPROVE_ADVOCATE, { role: user?.role });
+      return;
+    }
     if (app.email) {
       // 1. Update in legal_advocates list
       const dynamicAdvocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
@@ -51,6 +60,10 @@ export default function ApprovalPage() {
   };
 
   const handleReject = (app) => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.REJECT_ADVOCATE, { role: user?.role });
+      return;
+    }
     if (app.email) {
       const dynamicAdvocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
       const updatedAdvs = dynamicAdvocates.map(a => {
@@ -112,14 +125,16 @@ export default function ApprovalPage() {
                   <div style={{ display: 'flex', gap: '12px' }}>
                     <button 
                       onClick={() => handleApprove(app)} 
-                      className="btn-approve-action"
+                      className={`btn-approve-action ${isDemoMode ? 'demo-restricted-control' : ''}`}
+                      title={isDemoMode ? 'Disabled in demo mode' : undefined}
                       style={{ padding: '8px 16px', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '600' }}
                     >
                       Approve
                     </button>
                     <button 
                       onClick={() => handleReject(app)} 
-                      className="btn-reject-action"
+                      className={`btn-reject-action ${isDemoMode ? 'demo-restricted-control' : ''}`}
+                      title={isDemoMode ? 'Disabled in demo mode' : undefined}
                       style={{ padding: '8px 16px', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '600' }}
                     >
                       Reject

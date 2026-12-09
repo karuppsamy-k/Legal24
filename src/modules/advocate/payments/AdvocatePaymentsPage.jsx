@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
 import { 
   CreditCard, 
   Plus, 
@@ -29,9 +31,11 @@ const INITIAL_TRANSACTIONS = [
 export default function AdvocatePaymentsPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user } = useAuth()
+  const { isDemoMode, guardDemoAction } = useDemo()
   
   // State Management
   const [transactions, setTransactions] = useState(() => {
+    if (isDemoMode) return INITIAL_TRANSACTIONS
     const saved = localStorage.getItem('legal_advocate_payments')
     if (saved) return JSON.parse(saved)
     localStorage.setItem('legal_advocate_payments', JSON.stringify(INITIAL_TRANSACTIONS))
@@ -50,8 +54,9 @@ export default function AdvocatePaymentsPage() {
 
   // Sync to local storage
   useEffect(() => {
+    if (isDemoMode) return
     localStorage.setItem('legal_advocate_payments', JSON.stringify(transactions))
-  }, [transactions])
+  }, [transactions, isDemoMode])
 
   // Calculation formulas
   const paidTransactions = transactions.filter(t => t.status === 'paid')
@@ -67,6 +72,10 @@ export default function AdvocatePaymentsPage() {
   // Add new payment request
   const handleCreateInvoice = (e) => {
     e.preventDefault()
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.CREATE_INVOICE, { role: user?.role })
+      return
+    }
     if (!clientName || !billingTitle || !amount) {
       alert('Please fill out all required fields.')
       return
@@ -97,6 +106,10 @@ export default function AdvocatePaymentsPage() {
 
   // Quick payout/approve simulation
   const handleMarkAsPaid = (txnId) => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.MARK_PAYMENT_PAID, { role: user?.role })
+      return
+    }
     setTransactions(prev => prev.map(t => {
       if (t.id === txnId) {
         return { ...t, status: 'paid', method: paymentMethod }

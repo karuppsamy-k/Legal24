@@ -3,6 +3,9 @@ import { useOutletContext, useNavigate } from 'react-router-dom'
 import '../dashboard/dashboard.css'
 import { useAuth } from '../../../core/context/AuthContext'
 import { useTheme } from '../../../core/context/ThemeContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
+import { DEMO_FEEDBACKS } from '../../../core/demo/demoData'
 import { LogOut, Star, MessageSquare, AlertTriangle, CheckCircle, Clock } from 'lucide-react'
 import TopBar from '../../../shared/components/organisms/TopBar'
 
@@ -17,9 +20,11 @@ const feedbacks = [
 export default function FeedbacksPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user, logout } = useAuth();
+  const { isDemoMode, guardDemoAction } = useDemo();
   const navigate = useNavigate();
 
   const [feedbackList, setFeedbackList] = useState(() => {
+    if (isDemoMode) return DEMO_FEEDBACKS;
     const stored = localStorage.getItem('legal_feedbacks');
     if (stored) {
       return JSON.parse(stored);
@@ -53,6 +58,10 @@ export default function FeedbacksPage() {
   }
 
   const handleMarkDone = (id) => {
+    if (isDemoMode) {
+      guardDemoAction(DEMO_ACTIONS.RESOLVE_FEEDBACK, { role: user?.role });
+      return;
+    }
     const updated = feedbackList.map(f => {
       if (f.id === id) {
         return { ...f, status: 'Resolved' };
@@ -258,9 +267,14 @@ export default function FeedbacksPage() {
               </button>
               {selectedFeedback.status !== 'Resolved' && (
                 <button 
-                  className="modal-action-btn unblock-btn" 
+                  className={`modal-action-btn unblock-btn ${isDemoMode ? 'demo-restricted-control' : ''}`}
+                  title={isDemoMode ? 'Disabled in demo mode' : undefined}
                   style={{ flex: 1 }}
                   onClick={() => {
+                    if (isDemoMode) {
+                      guardDemoAction(DEMO_ACTIONS.RESOLVE_FEEDBACK, { role: user?.role });
+                      return;
+                    }
                     handleMarkDone(selectedFeedback.id);
                     setSelectedFeedback(prev => ({ ...prev, status: 'Resolved' }));
                   }}

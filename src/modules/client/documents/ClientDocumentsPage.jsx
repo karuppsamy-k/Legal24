@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useOutletContext, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../core/context/AuthContext'
+import { useDemo } from '../../../core/demo/useDemo'
+import { DEMO_ACTIONS } from '../../../core/demo/demoPolicy'
 import { 
   FileText, 
   Upload, 
@@ -41,7 +43,14 @@ const navItems = [
 export default function ClientDocumentsPage() {
   const { sidebarOpen, setSidebarOpen } = useOutletContext()
   const { user, logout } = useAuth()
+  const { isDemoMode, guardDemoAction } = useDemo()
   const navigate = useNavigate()
+  const [searchQuery, setSearchQuery] = useState('')
+
+  const filteredDocs = CLIENT_DOCS.filter(doc =>
+    doc.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    doc.status.toLowerCase().includes(searchQuery.toLowerCase())
+  )
 
   const handleNavClick = (id) => {
     setSidebarOpen(false)
@@ -63,19 +72,32 @@ export default function ClientDocumentsPage() {
           </div>
           <h3>Upload Legal Documents</h3>
           <p>Drag and drop your files here or click to browse. (Max 50MB, PDF/JPG/PNG)</p>
-          <button className="summary-action" style={{ marginTop: '8px' }}>Select Files</button>
+          <button
+            type="button"
+            className={`summary-action ${isDemoMode ? 'demo-restricted-control' : ''}`}
+            title={isDemoMode ? 'Disabled in demo mode' : undefined}
+            onClick={() => isDemoMode && guardDemoAction(DEMO_ACTIONS.UPLOAD_DOCUMENT, { role: user?.role })}
+            style={{ marginTop: '8px' }}
+          >
+            Select Files
+          </button>
         </section>
 
         <div className="panel-header" style={{ marginBottom: '20px' }}>
           <h2>Uploaded Files</h2>
           <div className="search-bar" style={{ maxWidth: '300px' }}>
             <Search size={16} />
-            <input type="text" placeholder="Search files..." />
+            <input
+              type="text"
+              placeholder="Search files..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+            />
           </div>
         </div>
 
         <div className="client-docs-grid">
-          {CLIENT_DOCS.map((doc, idx) => (
+          {filteredDocs.map((doc, idx) => (
             <div key={doc.id} className="client-doc-card fade-up" style={{ animationDelay: `${idx * 0.05}s` }}>
               <div className="doc-type-icon">
                 <FileText size={24} />
@@ -89,8 +111,24 @@ export default function ClientDocumentsPage() {
                 </span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <button className="icon-only" style={{ width: '32px', height: '32px' }}><Download size={14} /></button>
-                <button className="icon-only" style={{ width: '32px', height: '32px', color: '#f87171' }}><Trash2 size={14} /></button>
+                <button
+                  type="button"
+                  className="icon-only"
+                  title={isDemoMode ? 'Disabled in demo mode' : 'Download'}
+                  onClick={() => isDemoMode && guardDemoAction(DEMO_ACTIONS.DOWNLOAD_DOCUMENT, { role: user?.role })}
+                  style={{ width: '32px', height: '32px' }}
+                >
+                  <Download size={14} />
+                </button>
+                <button
+                  type="button"
+                  className="icon-only"
+                  title={isDemoMode ? 'Disabled in demo mode' : 'Delete'}
+                  onClick={() => isDemoMode && guardDemoAction(DEMO_ACTIONS.DELETE_DOCUMENT, { role: user?.role })}
+                  style={{ width: '32px', height: '32px', color: '#f87171' }}
+                >
+                  <Trash2 size={14} />
+                </button>
               </div>
             </div>
           ))}

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Mail, Lock, Eye, EyeOff, LogIn, Sun, Moon } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, LogIn, Sun, Moon, ShieldCheck, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../../core/context/AuthContext';
 import { useTheme } from '../../../core/context/ThemeContext';
+import { useDemo } from '../../../core/demo/useDemo';
 import './auth.css';
 
 const LoginPage = () => {
@@ -13,14 +14,38 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [portal, setPortal] = useState('user'); // 'user' or 'admin'
-  const { login } = useAuth();
+  const { login, loginAsDemo } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { isDemoMode } = useDemo();
   const navigate = useNavigate();
+
+  const handleDemoRoleLogin = async (demoRole) => {
+    setLoading(true);
+    setError('');
+    try {
+      const demoUser = await loginAsDemo(demoRole);
+      if (demoUser.role === 'admin') navigate('/admin-dashboard');
+      else if (demoUser.role === 'advocate') navigate('/advocate-dashboard');
+      else navigate('/client-dashboard');
+    } catch (err) {
+      setError(err.message || 'Unable to start demo session.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError('');
+
+    if (isDemoMode) {
+      setError(
+        'Standard password sign-in is disabled in the demo environment. Use the Demo Access buttons below to explore.'
+      );
+      setLoading(false);
+      return;
+    }
 
     try {
       const user = await login(email, password);
@@ -214,6 +239,64 @@ const LoginPage = () => {
             )}
           </button>
         </form>
+
+        {isDemoMode && (
+          <div className="demo-auth-box">
+            <div className="demo-auth-box-header">
+              <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <ShieldCheck size={16} color="var(--accent-blue)" />
+                Demo Access
+              </strong>
+              <span className="demo-version-pill">Read-Only Demo</span>
+            </div>
+            <p>
+              Select an isolated demo identity to explore the platform safely. Production accounts and mutations are disabled.
+            </p>
+            <div className="demo-role-actions">
+              {portal === 'user' ? (
+                <>
+                  <button
+                    type="button"
+                    className="demo-role-btn"
+                    disabled={loading}
+                    onClick={() => handleDemoRoleLogin('client')}
+                  >
+                    <div>
+                      Explore as Demo Client
+                      <span style={{ display: 'block' }}>demo-client@example.test</span>
+                    </div>
+                    <ArrowRight size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className="demo-role-btn"
+                    disabled={loading}
+                    onClick={() => handleDemoRoleLogin('advocate')}
+                  >
+                    <div>
+                      Explore as Demo Advocate
+                      <span style={{ display: 'block' }}>demo-advocate@example.test</span>
+                    </div>
+                    <ArrowRight size={15} />
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="demo-role-btn"
+                  disabled={loading}
+                  onClick={() => handleDemoRoleLogin('admin')}
+                >
+                  <div>
+                    Explore as Demo Admin (Read-Only)
+                    <span style={{ display: 'block' }}>demo-admin@example.test</span>
+                  </div>
+                  <ArrowRight size={15} />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         {portal === 'user' && (
           <div className="auth-footer">
