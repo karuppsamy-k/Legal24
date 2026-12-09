@@ -114,7 +114,7 @@ const buildMockNotifications = () => {
         notificationId: 'notif-cli-4',
         userId: 'client',
         title: 'Payment Receipt',
-        message: 'Invoice #L24-9024 for ₹500 consultation fee paid.',
+        message: 'Invoice #LEG-9024 for ₹500 consultation fee paid.',
         createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
         isRead: true,
         type: 'success'

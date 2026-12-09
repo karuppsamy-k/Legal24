@@ -20,11 +20,11 @@ export default function FeedbacksPage() {
   const navigate = useNavigate();
 
   const [feedbackList, setFeedbackList] = useState(() => {
-    const stored = localStorage.getItem('legal24_feedbacks');
+    const stored = localStorage.getItem('legal_feedbacks');
     if (stored) {
       return JSON.parse(stored);
     }
-    localStorage.setItem('legal24_feedbacks', JSON.stringify(feedbacks));
+    localStorage.setItem('legal_feedbacks', JSON.stringify(feedbacks));
     return feedbacks;
   });
 
@@ -60,7 +60,7 @@ export default function FeedbacksPage() {
       return f;
     });
     setFeedbackList(updated);
-    localStorage.setItem('legal24_feedbacks', JSON.stringify(updated));
+    localStorage.setItem('legal_feedbacks', JSON.stringify(updated));
   };
 
   const filteredFeedbacks = feedbackList.filter(f => {

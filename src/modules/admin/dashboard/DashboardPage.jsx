@@ -371,7 +371,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const fetchInstantRequests = () => {
-      const stored = JSON.parse(localStorage.getItem('legal24_instant_requests') || '[]');
+      const stored = JSON.parse(localStorage.getItem('legal_instant_requests') || '[]');
       setInstantRequests(stored);
     };
     fetchInstantRequests();
@@ -563,11 +563,11 @@ export default function DashboardPage() {
                 <button 
                   className="outline"
                   onClick={() => {
-                    const stored = localStorage.getItem('legal24_feedbacks');
+                    const stored = localStorage.getItem('legal_feedbacks');
                     if (stored) {
                       const list = JSON.parse(stored);
                       const updated = list.map(f => f.id === 1 ? { ...f, status: 'Resolved' } : f);
-                      localStorage.setItem('legal24_feedbacks', JSON.stringify(updated));
+                      localStorage.setItem('legal_feedbacks', JSON.stringify(updated));
                     }
                     alert('Feedback from Client Lee resolved successfully!');
                   }}

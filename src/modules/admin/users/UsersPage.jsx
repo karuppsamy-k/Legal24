@@ -20,7 +20,7 @@ export default function UsersPage() {
   const navigate = useNavigate();
 
   const [userList, setUserList] = useState(() => {
-    const stored = localStorage.getItem('legal24_users');
+    const stored = localStorage.getItem('legal_users');
     if (stored) {
       const parsed = JSON.parse(stored);
       // Filter out admin and advocate users, keeping only clients
@@ -54,7 +54,7 @@ export default function UsersPage() {
 
   const saveUsers = (updatedList) => {
     setUserList(updatedList);
-    const allUsers = JSON.parse(localStorage.getItem('legal24_users') || '[]');
+    const allUsers = JSON.parse(localStorage.getItem('legal_users') || '[]');
     const nonClients = allUsers.filter(u => u.role !== 'client');
     const updatedClients = updatedList.map(u => ({
       uid: u.uid || `uid-${u.id}`,
@@ -65,7 +65,7 @@ export default function UsersPage() {
       status: u.status,
       joined: u.joined || new Date().toLocaleDateString('en-GB')
     }));
-    localStorage.setItem('legal24_users', JSON.stringify([...nonClients, ...updatedClients]));
+    localStorage.setItem('legal_users', JSON.stringify([...nonClients, ...updatedClients]));
   };
 
   const handleAddSubmit = (e) => {

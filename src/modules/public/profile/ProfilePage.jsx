@@ -48,7 +48,7 @@ export default function ProfilePage() {
     }
 
     if (user.role === 'advocate') {
-      const advocates = JSON.parse(localStorage.getItem('legal24_advocates') || '[]');
+      const advocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
       const advRecord = advocates.find(a => a.email === user.email);
       if (advRecord) {
         setProfileData({
@@ -84,8 +84,8 @@ export default function ProfilePage() {
         ...defaultData,
         designation: 'Super Administrator',
         department: 'Compliance & Platform Security',
-        employeeId: 'L24-ADM-001',
-        officeLocation: 'HQ - Bangalore, India',
+        employeeId: 'LEG-ADM-001',
+        officeLocation: 'Headquarters',
         dateJoined: '12 May 2026'
       })
     }
@@ -119,11 +119,11 @@ export default function ProfilePage() {
 
     // Save to local session
     const updatedUser = { ...user, name: profileData.fullName, phone: profileData.phone }
-    localStorage.setItem('legal24_user', JSON.stringify(updatedUser))
+    localStorage.setItem('legal_user', JSON.stringify(updatedUser))
 
     // Save to advocates database if advocate
     if (user?.role === 'advocate') {
-      const advocates = JSON.parse(localStorage.getItem('legal24_advocates') || '[]');
+      const advocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
       const updatedAdvocates = advocates.map(a => {
         if (a.email === user.email) {
           return {
@@ -139,11 +139,11 @@ export default function ProfilePage() {
         }
         return a
       })
-      localStorage.setItem('legal24_advocates', JSON.stringify(updatedAdvocates))
+      localStorage.setItem('legal_advocates', JSON.stringify(updatedAdvocates))
     }
 
     // Save to users database
-    const allUsers = JSON.parse(localStorage.getItem('legal24_users') || '[]');
+    const allUsers = JSON.parse(localStorage.getItem('legal_users') || '[]');
     const updatedAllUsers = allUsers.map(u => {
       if (u.email === user.email) {
         return {
@@ -154,7 +154,7 @@ export default function ProfilePage() {
       }
       return u
     })
-    localStorage.setItem('legal24_users', JSON.stringify(updatedAllUsers))
+    localStorage.setItem('legal_users', JSON.stringify(updatedAllUsers))
 
     setToastMessage('Profile details updated successfully!')
     setShowToast(true)
@@ -345,7 +345,7 @@ export default function ProfilePage() {
                 <>
                   <div className="settings-section-header">
                     <h2>Professional Credentials</h2>
-                    <p>Read-only information identifying your deployment details within Legal 24 structure.</p>
+                    <p>Read-only information identifying your deployment details within Legal structure.</p>
                   </div>
 
                   <div className="settings-form-row">
@@ -497,7 +497,7 @@ export default function ProfilePage() {
                 <>
                   <div className="settings-section-header">
                     <h2>Case Summaries & Platform Stats</h2>
-                    <p>Summary of your legal file engagements and payments on Legal 24.</p>
+                    <p>Summary of your legal file engagements and payments on Legal.</p>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', margin: '24px 0' }}>

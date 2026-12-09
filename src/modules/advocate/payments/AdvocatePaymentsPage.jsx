@@ -32,9 +32,9 @@ export default function AdvocatePaymentsPage() {
   
   // State Management
   const [transactions, setTransactions] = useState(() => {
-    const saved = localStorage.getItem('legal24_advocate_payments')
+    const saved = localStorage.getItem('legal_advocate_payments')
     if (saved) return JSON.parse(saved)
-    localStorage.setItem('legal24_advocate_payments', JSON.stringify(INITIAL_TRANSACTIONS))
+    localStorage.setItem('legal_advocate_payments', JSON.stringify(INITIAL_TRANSACTIONS))
     return INITIAL_TRANSACTIONS
   })
 
@@ -50,7 +50,7 @@ export default function AdvocatePaymentsPage() {
 
   // Sync to local storage
   useEffect(() => {
-    localStorage.setItem('legal24_advocate_payments', JSON.stringify(transactions))
+    localStorage.setItem('legal_advocate_payments', JSON.stringify(transactions))
   }, [transactions])
 
   // Calculation formulas

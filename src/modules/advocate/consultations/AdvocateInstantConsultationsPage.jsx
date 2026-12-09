@@ -11,7 +11,7 @@ export default function AdvocateInstantConsultationsPage() {
   const [history, setHistory] = useState([])
 
   useEffect(() => {
-    const stored = JSON.parse(localStorage.getItem('legal24_instant_requests') || '[]')
+    const stored = JSON.parse(localStorage.getItem('legal_instant_requests') || '[]')
     // Filter for requests handled by THIS advocate
     const handledByMe = stored.filter(req => req.handledBy === (user?.name || 'Advocate'))
     setHistory(handledByMe)
@@ -19,9 +19,9 @@ export default function AdvocateInstantConsultationsPage() {
 
   const handleMarkCompleted = (id) => {
     if (window.confirm("Mark this consultation as completed?")) {
-      const stored = JSON.parse(localStorage.getItem('legal24_instant_requests') || '[]')
+      const stored = JSON.parse(localStorage.getItem('legal_instant_requests') || '[]')
       const updated = stored.map(req => req.id === id ? { ...req, status: 'Completed' } : req)
-      localStorage.setItem('legal24_instant_requests', JSON.stringify(updated))
+      localStorage.setItem('legal_instant_requests', JSON.stringify(updated))
       setHistory(updated.filter(req => req.handledBy === (user?.name || 'Advocate')))
     }
   }

@@ -101,13 +101,13 @@ export default function AdvocateCasesPage() {
 
   // State Management
   const [cases, setCases] = useState(() => {
-    const saved = localStorage.getItem('legal24_cases')
+    const saved = localStorage.getItem('legal_cases')
     return saved ? JSON.parse(saved) : MOCK_CASES
   })
 
   const [caseRequests, setCaseRequests] = useState(() => {
-    const saved = localStorage.getItem('legal24_case_requests')
-    const savedCases = JSON.parse(localStorage.getItem('legal24_cases') || '[]')
+    const saved = localStorage.getItem('legal_case_requests')
+    const savedCases = JSON.parse(localStorage.getItem('legal_cases') || '[]')
     let currentRequests = saved ? JSON.parse(saved) : []
 
     // Seed missing items that are not in currentRequests and not accepted into savedCases
@@ -119,7 +119,7 @@ export default function AdvocateCasesPage() {
 
     if (toAdd.length > 0 || !saved) {
       currentRequests = [...currentRequests, ...toAdd]
-      localStorage.setItem('legal24_case_requests', JSON.stringify(currentRequests))
+      localStorage.setItem('legal_case_requests', JSON.stringify(currentRequests))
     }
     return currentRequests
   })
@@ -136,11 +136,11 @@ export default function AdvocateCasesPage() {
 
   // Sync to localStorage
   useEffect(() => {
-    localStorage.setItem('legal24_cases', JSON.stringify(cases))
+    localStorage.setItem('legal_cases', JSON.stringify(cases))
   }, [cases])
 
   useEffect(() => {
-    localStorage.setItem('legal24_case_requests', JSON.stringify(caseRequests))
+    localStorage.setItem('legal_case_requests', JSON.stringify(caseRequests))
   }, [caseRequests])
 
   useEffect(() => {

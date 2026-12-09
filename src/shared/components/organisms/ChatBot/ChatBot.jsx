@@ -7,7 +7,7 @@ import './chatbot.css';
 
 // Filter helper
 function filterAdvocates(filters) {
-  const dynamicAdvocates = JSON.parse(localStorage.getItem('legal24_advocates') || '[]');
+  const dynamicAdvocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
   const approvedDynamic = dynamicAdvocates
     .filter(a => a.status === 'approved')
     .map(a => {
@@ -365,7 +365,7 @@ export default function ChatBot() {
                 <Bot size={22} color="#fff" />
               </div>
               <div>
-                <h3>Legal24 Assistant</h3>
+                <h3>Legal Assistant</h3>
                 <span>Online — Smart Assistant</span>
               </div>
             </div>
@@ -474,7 +474,7 @@ export default function ChatBot() {
           {/* Footer */}
           <div className="client-chat-footer">
             <Bot size={13} />
-            Powered by Legal24 Smart Assistant
+            Powered by Legal Smart Assistant
           </div>
         </div>
       )}

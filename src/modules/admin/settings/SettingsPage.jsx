@@ -7,9 +7,9 @@ import './settings.css'
 // Default values representing production defaults
 const PRODUCTION_DEFAULTS = {
   // General
-  platformName: 'Legal 24',
-  supportEmail: 'support@legal24.in',
-  systemPhone: '+91 96632 02292',
+  platformName: 'Legal',
+  supportEmail: '',
+  systemPhone: '',
   maintenanceMode: false,
   language: 'English',
   timezone: 'IST (UTC+05:30)',
@@ -37,7 +37,7 @@ const PRODUCTION_DEFAULTS = {
   paymentGatewayMode: 'Sandbox',
   razorpayKey: 'rzp_test_K29sDklas129a',
   twilioSid: 'AC2a838fac8d2039a0ef3b40a3f90e8',
-  s3BucketName: 'legal24-document-vault-prod'
+  s3BucketName: 'legal-document-vault-prod'
 }
 
 export default function SettingsPage() {
@@ -159,6 +159,7 @@ export default function SettingsPage() {
                     <input 
                       type="email" 
                       className="settings-input" 
+                      placeholder="support@example.com"
                       value={settings.supportEmail} 
                       onChange={e => handleInputChange('supportEmail', e.target.value)}
                       required
@@ -172,6 +173,7 @@ export default function SettingsPage() {
                     <input 
                       type="text" 
                       className="settings-input" 
+                      placeholder="Enter contact phone number"
                       value={settings.systemPhone} 
                       onChange={e => handleInputChange('systemPhone', e.target.value)}
                     />
@@ -410,7 +412,7 @@ export default function SettingsPage() {
                     />
                   </div>
                   <div className="settings-form-group">
-                    <label>Legal24 Commission Fee (%)</label>
+                    <label>Legal Commission Fee (%)</label>
                     <div className="range-container">
                       <input 
                         type="range" 

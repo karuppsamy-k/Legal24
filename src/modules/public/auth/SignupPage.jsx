@@ -77,7 +77,7 @@ const SignupPage = () => {
           <div className="auth-brand">
             <div className="brand-mark-large">L</div>
             <div style={{ textAlign: 'left' }}>
-              <strong style={{ display: 'block', color: 'var(--text-heading)', fontSize: '20px' }}>LEGAL 24</strong>
+              <strong style={{ display: 'block', color: 'var(--text-heading)', fontSize: '20px' }}>LEGAL</strong>
               <span style={{ color: 'var(--text-muted)', fontSize: '12px', fontWeight: '600', letterSpacing: '1px' }}>JOIN PLATFORM</span>
             </div>
           </div>

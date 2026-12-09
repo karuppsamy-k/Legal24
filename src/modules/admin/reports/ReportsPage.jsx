@@ -60,7 +60,7 @@ export default function ReportsPage() {
   
   useEffect(() => {
     const fetchInstantRequests = () => {
-      const stored = JSON.parse(localStorage.getItem('legal24_instant_requests') || '[]');
+      const stored = JSON.parse(localStorage.getItem('legal_instant_requests') || '[]');
       setInstantRequests(stored);
     };
     fetchInstantRequests();

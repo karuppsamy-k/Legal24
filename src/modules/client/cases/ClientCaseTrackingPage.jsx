@@ -57,7 +57,7 @@ export default function ClientCaseTrackingPage() {
 
   // Local storage linked active cases
   const [cases, setCases] = useState(() => {
-    const saved = localStorage.getItem('legal24_cases')
+    const saved = localStorage.getItem('legal_cases')
     if (saved) {
       const parsed = JSON.parse(saved)
       const userCases = parsed.map(c => {
@@ -68,13 +68,13 @@ export default function ClientCaseTrackingPage() {
       })
       return userCases.filter(c => c.client === "Regular User")
     }
-    localStorage.setItem('legal24_cases', JSON.stringify(MOCK_CASES_SEED))
+    localStorage.setItem('legal_cases', JSON.stringify(MOCK_CASES_SEED))
     return MOCK_CASES_SEED
   })
 
   // Filing requests database linked requests
   const [requests, setRequests] = useState(() => {
-    const saved = localStorage.getItem('legal24_case_requests')
+    const saved = localStorage.getItem('legal_case_requests')
     if (saved) {
       const parsed = JSON.parse(saved)
       return parsed.filter(r => r.client === "Regular User")
@@ -83,7 +83,7 @@ export default function ClientCaseTrackingPage() {
       { id: 'REQ-188', title: 'Landlord Tenant Dispute - Illegal Eviction', advocate: 'Adv. Rajesh Kumar', client: 'Regular User', type: 'Civil', description: 'Landlord locked out premises without a court warrant and withheld security deposit.', date: '19 May 2026', status: 'Pending Approval' },
       { id: 'REQ-210', title: 'Unauthorized Brand Trademark Registration', advocate: 'Adv. Sunita Rao', client: 'Regular User', type: 'Corporate', description: 'Competitor registered trademark identical to our brand logo.', date: '20 May 2026', status: 'Rejected' }
     ]
-    localStorage.setItem('legal24_case_requests', JSON.stringify(initial))
+    localStorage.setItem('legal_case_requests', JSON.stringify(initial))
     return initial
   })
 
@@ -135,9 +135,9 @@ export default function ClientCaseTrackingPage() {
       status: "Pending Approval"
     };
 
-    const currentRequests = JSON.parse(localStorage.getItem('legal24_case_requests') || '[]');
+    const currentRequests = JSON.parse(localStorage.getItem('legal_case_requests') || '[]');
     const updatedRequests = [newRequest, ...currentRequests]
-    localStorage.setItem('legal24_case_requests', JSON.stringify(updatedRequests));
+    localStorage.setItem('legal_case_requests', JSON.stringify(updatedRequests));
 
     // Refresh client local page state
     setRequests(updatedRequests.filter(r => r.client === "Regular User"))

@@ -18,32 +18,32 @@ export default function ApprovalPage() {
   const navigate = useNavigate();
 
   const [apps, setApps] = useState(() => {
-    const dynamicAdvocates = JSON.parse(localStorage.getItem('legal24_advocates') || '[]');
+    const dynamicAdvocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
     const pendingDynamic = dynamicAdvocates.filter(a => a.status === 'pending');
     return [...pendingDynamic, ...pendingApplications];
   });
 
   const handleApprove = (app) => {
     if (app.email) {
-      // 1. Update in legal24_advocates list
-      const dynamicAdvocates = JSON.parse(localStorage.getItem('legal24_advocates') || '[]');
+      // 1. Update in legal_advocates list
+      const dynamicAdvocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
       const updatedAdvs = dynamicAdvocates.map(a => {
         if (a.email === app.email) {
           return { ...a, status: 'approved' };
         }
         return a;
       });
-      localStorage.setItem('legal24_advocates', JSON.stringify(updatedAdvs));
+      localStorage.setItem('legal_advocates', JSON.stringify(updatedAdvs));
 
-      // 2. Update in legal24_users list
-      const registeredUsers = JSON.parse(localStorage.getItem('legal24_users') || '[]');
+      // 2. Update in legal_users list
+      const registeredUsers = JSON.parse(localStorage.getItem('legal_users') || '[]');
       const updatedUsers = registeredUsers.map(u => {
         if (u.email === app.email) {
           return { ...u, status: 'approved' };
         }
         return u;
       });
-      localStorage.setItem('legal24_users', JSON.stringify(updatedUsers));
+      localStorage.setItem('legal_users', JSON.stringify(updatedUsers));
     }
 
     setApps(prev => prev.filter(item => item.id !== app.id));
@@ -52,23 +52,23 @@ export default function ApprovalPage() {
 
   const handleReject = (app) => {
     if (app.email) {
-      const dynamicAdvocates = JSON.parse(localStorage.getItem('legal24_advocates') || '[]');
+      const dynamicAdvocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
       const updatedAdvs = dynamicAdvocates.map(a => {
         if (a.email === app.email) {
           return { ...a, status: 'rejected' };
         }
         return a;
       });
-      localStorage.setItem('legal24_advocates', JSON.stringify(updatedAdvs));
+      localStorage.setItem('legal_advocates', JSON.stringify(updatedAdvs));
 
-      const registeredUsers = JSON.parse(localStorage.getItem('legal24_users') || '[]');
+      const registeredUsers = JSON.parse(localStorage.getItem('legal_users') || '[]');
       const updatedUsers = registeredUsers.map(u => {
         if (u.email === app.email) {
           return { ...u, status: 'rejected' };
         }
         return u;
       });
-      localStorage.setItem('legal24_users', JSON.stringify(updatedUsers));
+      localStorage.setItem('legal_users', JSON.stringify(updatedUsers));
     }
 
     setApps(prev => prev.filter(item => item.id !== app.id));

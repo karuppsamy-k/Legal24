@@ -83,7 +83,7 @@ export const MockDataProvider = {
     new Advocate({
       advocateId: 'adv-1',
       name: 'Ravi Gupta',
-      email: 'ravi.gupta@legal24.com',
+      email: 'ravi.gupta@legal.com',
       phone: '+91 98765 43210',
       specialization: 'Criminal Law',
       experience: '15 years',
@@ -99,7 +99,7 @@ export const MockDataProvider = {
     new Advocate({
       advocateId: 'adv-2',
       name: 'Neha Sharma',
-      email: 'neha.sharma@legal24.com',
+      email: 'neha.sharma@legal.com',
       phone: '+91 98765 43211',
       specialization: 'Civil Law',
       experience: '10 years',
@@ -115,7 +115,7 @@ export const MockDataProvider = {
     new Advocate({
       advocateId: 'adv-3',
       name: 'Arun Patel',
-      email: 'arun.patel@legal24.com',
+      email: 'arun.patel@legal.com',
       phone: '+91 98765 43212',
       specialization: 'Corporate Law',
       experience: '8 years',
@@ -131,7 +131,7 @@ export const MockDataProvider = {
     new Advocate({
       advocateId: 'adv-4',
       name: 'Priya Singh',
-      email: 'priya.singh@legal24.com',
+      email: 'priya.singh@legal.com',
       phone: '+91 98765 43213',
       specialization: 'Family Law',
       experience: '12 years',

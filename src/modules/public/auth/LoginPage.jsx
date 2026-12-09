@@ -73,7 +73,7 @@ const LoginPage = () => {
           <div className="auth-brand">
             <div className="brand-mark-large">L</div>
             <div style={{ textAlign: 'left' }}>
-              <strong style={{ display: 'block', color: 'var(--text-heading)', fontSize: '20px' }}>LEGAL 24</strong>
+              <strong style={{ display: 'block', color: 'var(--text-heading)', fontSize: '20px' }}>LEGAL</strong>
               <span style={{ color: portal === 'admin' ? '#ef4444' : 'var(--text-muted)', fontSize: '12px', fontWeight: '700', letterSpacing: '1px' }}>
                 {portal === 'admin' ? 'ADMIN PANEL' : 'USER PORTAL'}
               </span>

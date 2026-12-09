@@ -45,7 +45,7 @@ export default function ClientConsultationsPage() {
   const navigate = useNavigate()
 
   const [expertsList] = useState(() => {
-    const dynamicAdvocates = JSON.parse(localStorage.getItem('legal24_advocates') || '[]');
+    const dynamicAdvocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
     const approvedDynamic = dynamicAdvocates
       .filter(a => a.status === 'approved')
       .map(a => ({

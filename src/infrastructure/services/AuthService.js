@@ -5,9 +5,9 @@ export const AuthService = {
       setTimeout(() => {
         // Hardcoded testing credentials
         const testCredentials = {
-          'admin@legal24.com': { role: 'admin', name: 'System Admin' },
-          'advocate@legal24.com': { role: 'advocate', name: 'Legal Professional', status: 'approved' },
-          'client@legal24.com': { role: 'client', name: 'Regular User' }
+          'admin@legal.com': { role: 'admin', name: 'System Admin' },
+          'advocate@legal.com': { role: 'advocate', name: 'Legal Professional', status: 'approved' },
+          'client@legal.com': { role: 'client', name: 'Regular User' }
         };
 
         if (testCredentials[email] && (password === 'password123' || password === 'admin123')) {
@@ -23,7 +23,7 @@ export const AuthService = {
         }
 
         // Check local storage registered users
-        const registeredUsers = JSON.parse(localStorage.getItem('legal24_users') || '[]');
+        const registeredUsers = JSON.parse(localStorage.getItem('legal_users') || '[]');
         const user = registeredUsers.find(u => u.email === email && u.password === password);
 
         if (user) {
@@ -31,7 +31,7 @@ export const AuthService = {
           let advocateDetails = null;
 
           if (user.role === 'advocate') {
-            const advocatesList = JSON.parse(localStorage.getItem('legal24_advocates') || '[]');
+            const advocatesList = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
             advocateDetails = advocatesList.find(a => a.email === email);
             status = advocateDetails ? advocateDetails.status : 'pending';
           }
@@ -49,7 +49,7 @@ export const AuthService = {
             createdAt: user.createdAt
           });
         } else {
-          reject(new Error('Invalid email or password. Use: admin@legal24.com, advocate@legal24.com, or client@legal24.com with password123'));
+          reject(new Error('Invalid email or password. Use: admin@legal.com, advocate@legal.com, or client@legal.com with password123'));
         }
       }, 1000);
     });
@@ -64,7 +64,7 @@ export const AuthService = {
           return;
         }
 
-        const registeredUsers = JSON.parse(localStorage.getItem('legal24_users') || '[]');
+        const registeredUsers = JSON.parse(localStorage.getItem('legal_users') || '[]');
         if (registeredUsers.some(u => u.email === userData.email)) {
           reject(new Error('User with this email already exists'));
           return;
@@ -89,7 +89,7 @@ export const AuthService = {
           newUser.practiceCourts = userData.practiceCourts;
           newUser.status = 'pending';
 
-          const advocatesList = JSON.parse(localStorage.getItem('legal24_advocates') || '[]');
+          const advocatesList = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
           advocatesList.push({
             id: Date.now(),
             name: userData.name,
@@ -103,11 +103,11 @@ export const AuthService = {
             status: 'pending',
             date: new Date().toLocaleDateString('en-GB')
           });
-          localStorage.setItem('legal24_advocates', JSON.stringify(advocatesList));
+          localStorage.setItem('legal_advocates', JSON.stringify(advocatesList));
         }
 
         registeredUsers.push(newUser);
-        localStorage.setItem('legal24_users', JSON.stringify(registeredUsers));
+        localStorage.setItem('legal_users', JSON.stringify(registeredUsers));
 
         resolve({
           uid: newUser.uid,

@@ -48,7 +48,7 @@ export default function AdvocateDashboardPage() {
   // Poll for instant requests
   useEffect(() => {
     const fetchInstantRequests = () => {
-      const stored = JSON.parse(localStorage.getItem('legal24_instant_requests') || '[]');
+      const stored = JSON.parse(localStorage.getItem('legal_instant_requests') || '[]');
       const pending = stored.filter(req => req.status === 'Pending');
       setInstantRequests(pending);
     };
@@ -59,7 +59,7 @@ export default function AdvocateDashboardPage() {
 
   const handleAcceptInstant = (request) => {
     // Read fresh from storage to prevent race condition
-    const stored = JSON.parse(localStorage.getItem('legal24_instant_requests') || '[]');
+    const stored = JSON.parse(localStorage.getItem('legal_instant_requests') || '[]');
     const target = stored.find(r => r.id === request.id);
     
     if (target && target.status === 'Pending') {
@@ -68,7 +68,7 @@ export default function AdvocateDashboardPage() {
           ? { ...r, status: 'Confirmed', handledBy: user?.name || 'Advocate' } 
           : r
       );
-      localStorage.setItem('legal24_instant_requests', JSON.stringify(updated));
+      localStorage.setItem('legal_instant_requests', JSON.stringify(updated));
       alert(`You have accepted the instant consultation for ${request.mobile}. Connecting...`);
       // Update local state immediately
       setInstantRequests(prev => prev.filter(r => r.id !== request.id));
@@ -80,8 +80,8 @@ export default function AdvocateDashboardPage() {
 
   // Initialize Mock Case Requests if not exist
   useEffect(() => {
-    const saved = localStorage.getItem('legal24_case_requests')
-    const savedCases = JSON.parse(localStorage.getItem('legal24_cases') || '[]')
+    const saved = localStorage.getItem('legal_case_requests')
+    const savedCases = JSON.parse(localStorage.getItem('legal_cases') || '[]')
     
     const initialPool = [
       {
@@ -151,14 +151,14 @@ export default function AdvocateDashboardPage() {
 
     if (toAdd.length > 0 || !saved) {
       currentRequests = [...currentRequests, ...toAdd]
-      localStorage.setItem('legal24_case_requests', JSON.stringify(currentRequests))
+      localStorage.setItem('legal_case_requests', JSON.stringify(currentRequests))
     }
 
     setRequestsCount(currentRequests.length)
   }, [])
 
   // Dynamic user status from localStorage to sync immediately when approved by admin
-  const registeredUsers = JSON.parse(localStorage.getItem('legal24_users') || '[]');
+  const registeredUsers = JSON.parse(localStorage.getItem('legal_users') || '[]');
   const dbUser = registeredUsers.find(u => u.email === user?.email);
   const status = dbUser ? dbUser.status : (user?.status || 'approved');
   const isPending = status === 'pending';
@@ -218,7 +218,7 @@ export default function AdvocateDashboardPage() {
           <div className="banner-content">
             <h3>Account Verification Pending</h3>
             <p>
-              Your professional credentials are currently being reviewed by the Legal24 administration. 
+              Your professional credentials are currently being reviewed by the Legal administration. 
               Until approved, you will not receive consultation requests, and your profile remains hidden from the client index.
             </p>
           </div>

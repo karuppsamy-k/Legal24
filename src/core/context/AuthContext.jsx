@@ -10,7 +10,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     // Check for persisted session
-    const savedUser = localStorage.getItem('legal24_user');
+    const savedUser = localStorage.getItem('legal_user');
     if (savedUser) {
       const parsedUser = JSON.parse(savedUser);
       setUser(parsedUser);
@@ -24,7 +24,7 @@ export const AuthProvider = ({ children }) => {
       const userData = await AuthService.login(email, password);
       setUser(userData);
       setRole(userData.role);
-      localStorage.setItem('legal24_user', JSON.stringify(userData));
+      localStorage.setItem('legal_user', JSON.stringify(userData));
       return userData;
     } catch (error) {
       throw error;
@@ -37,7 +37,7 @@ export const AuthProvider = ({ children }) => {
       // Auto-login after signup
       setUser(newUser);
       setRole(newUser.role);
-      localStorage.setItem('legal24_user', JSON.stringify(newUser));
+      localStorage.setItem('legal_user', JSON.stringify(newUser));
       return newUser;
     } catch (error) {
       throw error;
@@ -47,7 +47,7 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     setUser(null);
     setRole(null);
-    localStorage.removeItem('legal24_user');
+    localStorage.removeItem('legal_user');
   };
 
   const value = {

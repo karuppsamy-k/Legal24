@@ -7,10 +7,10 @@ import { LogOut, CheckCircle2 } from 'lucide-react'
 import TopBar from '../../../shared/components/organisms/TopBar'
 
 const advocates = [
-  { id: 1, name: 'Advocate Ravi Gupta', specialization: 'Criminal Law', cases: 8, status: 'Active', experience: '15 years', rating: '4.8', email: 'ravi.gupta@legal24.com', phone: '+91 98765 43210', practiceCourts: ['High Court', 'District Court'] },
-  { id: 2, name: 'Advocate Neha Sharma', specialization: 'Civil Law', cases: 12, status: 'Active', experience: '10 years', rating: '4.9', email: 'neha.sharma@legal24.com', phone: '+91 98765 43211', practiceCourts: ['District Court', 'Family Court'] },
-  { id: 3, name: 'Advocate Arun Patel', specialization: 'Corporate Law', cases: 5, status: 'Active', experience: '8 years', rating: '4.7', email: 'arun.patel@legal24.com', phone: '+91 98765 43212', practiceCourts: ['High Court', 'National Company Law Tribunal'] },
-  { id: 4, name: 'Advocate Priya Singh', specialization: 'Family Law', cases: 14, status: 'Active', experience: '12 years', rating: '4.6', email: 'priya.singh@legal24.com', phone: '+91 98765 43213', practiceCourts: ['Family Court', 'High Court'] },
+  { id: 1, name: 'Advocate Ravi Gupta', specialization: 'Criminal Law', cases: 8, status: 'Active', experience: '15 years', rating: '4.8', email: 'ravi.gupta@legal.com', phone: '+91 98765 43210', practiceCourts: ['High Court', 'District Court'] },
+  { id: 2, name: 'Advocate Neha Sharma', specialization: 'Civil Law', cases: 12, status: 'Active', experience: '10 years', rating: '4.9', email: 'neha.sharma@legal.com', phone: '+91 98765 43211', practiceCourts: ['District Court', 'Family Court'] },
+  { id: 3, name: 'Advocate Arun Patel', specialization: 'Corporate Law', cases: 5, status: 'Active', experience: '8 years', rating: '4.7', email: 'arun.patel@legal.com', phone: '+91 98765 43212', practiceCourts: ['High Court', 'National Company Law Tribunal'] },
+  { id: 4, name: 'Advocate Priya Singh', specialization: 'Family Law', cases: 14, status: 'Active', experience: '12 years', rating: '4.6', email: 'priya.singh@legal.com', phone: '+91 98765 43213', practiceCourts: ['Family Court', 'High Court'] },
 ]
 
 export default function AdvocatesPage() {
@@ -20,7 +20,7 @@ export default function AdvocatesPage() {
   const navigate = useNavigate();
 
   const [advocateList, setAdvocateList] = useState(() => {
-    const dynamicAdvocates = JSON.parse(localStorage.getItem('legal24_advocates') || '[]');
+    const dynamicAdvocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
     const approvedDynamic = dynamicAdvocates.filter(a => a.status === 'approved' || a.status === 'rejected');
     return [...approvedDynamic, ...advocates];
   });
@@ -46,14 +46,14 @@ export default function AdvocatesPage() {
         const nextBlockedState = !adv.isBlocked;
         // Update local storage for persistence
         if (adv.email) {
-          const dynamicAdvocates = JSON.parse(localStorage.getItem('legal24_advocates') || '[]');
+          const dynamicAdvocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
           const updated = dynamicAdvocates.map(a => {
             if (a.email === adv.email) {
               return { ...a, isBlocked: nextBlockedState };
             }
             return a;
           });
-          localStorage.setItem('legal24_advocates', JSON.stringify(updated));
+          localStorage.setItem('legal_advocates', JSON.stringify(updated));
         }
         return { ...adv, isBlocked: nextBlockedState };
       }
@@ -66,23 +66,23 @@ export default function AdvocatesPage() {
       if (adv.id === id) {
         const updatedAdv = { ...adv, status: 'approved' };
         if (adv.email) {
-          const dynamicAdvocates = JSON.parse(localStorage.getItem('legal24_advocates') || '[]');
+          const dynamicAdvocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
           const updated = dynamicAdvocates.map(a => {
             if (a.email === adv.email) {
               return { ...a, status: 'approved' };
             }
             return a;
           });
-          localStorage.setItem('legal24_advocates', JSON.stringify(updated));
+          localStorage.setItem('legal_advocates', JSON.stringify(updated));
 
-          const registeredUsers = JSON.parse(localStorage.getItem('legal24_users') || '[]');
+          const registeredUsers = JSON.parse(localStorage.getItem('legal_users') || '[]');
           const updatedUsers = registeredUsers.map(u => {
             if (u.email === adv.email) {
               return { ...u, status: 'approved' };
             }
             return u;
           });
-          localStorage.setItem('legal24_users', JSON.stringify(updatedUsers));
+          localStorage.setItem('legal_users', JSON.stringify(updatedUsers));
         }
         return updatedAdv;
       }
@@ -124,8 +124,8 @@ export default function AdvocatesPage() {
     setAdvocateList(prev => [advocateObj, ...prev]);
 
     // Save to localStorage
-    const dynamicAdvocates = JSON.parse(localStorage.getItem('legal24_advocates') || '[]');
-    localStorage.setItem('legal24_advocates', JSON.stringify([advocateObj, ...dynamicAdvocates]));
+    const dynamicAdvocates = JSON.parse(localStorage.getItem('legal_advocates') || '[]');
+    localStorage.setItem('legal_advocates', JSON.stringify([advocateObj, ...dynamicAdvocates]));
 
     // Reset and close
     setNewAdvocate({
@@ -376,7 +376,7 @@ export default function AdvocatesPage() {
               <div className="modal-grid">
                 <div className="modal-grid-item" style={{ gridColumn: 'span 2' }}>
                   <span className="grid-label">Email Address</span>
-                  <span className="grid-value">{selectedAdvocate.email || `${selectedAdvocate.name.toLowerCase().replace(/advocate\s*/, '').replace(/\s+/g, '.')}@legal24.com`}</span>
+                  <span className="grid-value">{selectedAdvocate.email || `${selectedAdvocate.name.toLowerCase().replace(/advocate\s*/, '').replace(/\s+/g, '.')}@legal.com`}</span>
                 </div>
                 <div className="modal-grid-item" style={{ gridColumn: 'span 2' }}>
                   <span className="grid-label">Phone Number</span>

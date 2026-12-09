@@ -83,7 +83,7 @@ export const ADVOCATES_DATA = [
 
 export const chatFlow = {
   start: {
-    message: "Hi there! Welcome to Legal24. How can I assist you today?",
+    message: "Hi there! Welcome to Legal. How can I assist you today?",
     options: [
       { label: "I need legal advice", next: "advice_type" },
       { label: "I want to track my case", next: "track" },
@@ -129,7 +129,7 @@ export const chatFlow = {
     ]
   },
   advocate: {
-    message: "Welcome, Advocate! Legal24 provides a powerful, secure dashboard to manage your clients, documents, and cases effortlessly. Please login to access your workspace.",
+    message: "Welcome, Advocate! Legal provides a powerful, secure dashboard to manage your clients, documents, and cases effortlessly. Please login to access your workspace.",
     options: [
       { label: "Login to Workspace", action: "NAVIGATE_LOGIN" },
       { label: "Go back", next: "start" }
@@ -139,7 +139,7 @@ export const chatFlow = {
 
 export const clientChatFlow = {
   start: {
-    message: "Hello! 👋 I'm your Legal24 Smart Assistant. I can help you find the right advocate, book consultations, track cases, and more. What would you like to do?",
+    message: "Hello! 👋 I'm your Legal Smart Assistant. I can help you find the right advocate, book consultations, track cases, and more. What would you like to do?",
     options: [
       { label: "🔍 I want a consultant", next: "case_type" },
       { label: "📋 Track my case", action: "NAVIGATE", target: "/client-cases" },

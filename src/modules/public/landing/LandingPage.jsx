@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Shield, Users, CheckCircle, ArrowRight, MessageSquare, PhoneCall, Star, Globe, MessageCircle, AtSign, Send, Mail, MapPin, Sun, Moon } from 'lucide-react';
+import { Shield, Users, CheckCircle, ArrowRight, MessageSquare, PhoneCall, Star, Globe, MessageCircle, AtSign, Send, Sun, Moon } from 'lucide-react';
 import { useTheme } from '../../../core/context/ThemeContext';
 import ChatBot from '../../../shared/components/organisms/ChatBot/ChatBot';
 import './landing.css';
@@ -17,7 +17,7 @@ export default function LandingPage() {
       return;
     }
     
-    const instantRequests = JSON.parse(localStorage.getItem('legal24_instant_requests') || '[]');
+    const instantRequests = JSON.parse(localStorage.getItem('legal_instant_requests') || '[]');
     const newInstant = {
       id: 'INST-' + Math.floor(1000 + Math.random() * 9000),
       mobile: mobileNumber,
@@ -26,7 +26,7 @@ export default function LandingPage() {
       handledBy: null
     };
     
-    localStorage.setItem('legal24_instant_requests', JSON.stringify([newInstant, ...instantRequests]));
+    localStorage.setItem('legal_instant_requests', JSON.stringify([newInstant, ...instantRequests]));
     alert('Your Instant Consultation request has been broadcasted to all available advocates! They will contact you shortly.');
     setIsInstantModalOpen(false);
     setMobileNumber('');
@@ -38,7 +38,7 @@ export default function LandingPage() {
       <nav className="landing-navbar">
         <div className="landing-nav-brand">
           <div className="brand-mark">L</div>
-          <strong>LEGAL 24</strong>
+          <strong>LEGAL</strong>
         </div>
         <div className="landing-nav-links">
           <a href="#features">Features</a>
@@ -113,7 +113,7 @@ export default function LandingPage() {
         {/* Features Section */}
         <div id="features" className="features-section fade-up" style={{ animationDelay: '0.2s' }}>
           <div className="section-header">
-            <h2>Why choose Legal 24?</h2>
+            <h2>Why choose Legal?</h2>
             <p>Everything you need to streamline your legal processes, built with enterprise-grade security.</p>
           </div>
           
@@ -164,7 +164,7 @@ export default function LandingPage() {
               <div className="stars">
                 {[1,2,3,4,5].map(i => <Star key={i} size={16} fill="#ffd68a" color="#ffd68a" />)}
               </div>
-              <p className="review-text">"Legal24 made finding a corporate lawyer incredibly easy. The transparent pricing and secure document vault saved our startup months of headache."</p>
+              <p className="review-text">"Legal made finding a corporate lawyer incredibly easy. The transparent pricing and secure document vault saved our startup months of headache."</p>
               <div className="review-author">
                 <div className="author-avatar">R</div>
                 <div>
@@ -213,7 +213,7 @@ export default function LandingPage() {
           <div className="footer-brand-section">
             <div className="landing-nav-brand" style={{ marginBottom: '20px' }}>
               <div className="brand-mark" style={{ background: '#1e293b', border: '1px solid #d4af37', color: '#d4af37', borderRadius: '50%' }}>L</div>
-              <h2 style={{ fontSize: '24px', margin: 0 }}>Legal24</h2>
+              <h2 style={{ fontSize: '24px', margin: 0 }}>Legal</h2>
             </div>
             <p className="footer-desc">
               Transforming legal engagement for citizens, empowering advocates, and inspiring students across the nation.
@@ -235,30 +235,12 @@ export default function LandingPage() {
                 <li><a href="#reviews">Reviews</a></li>
               </ul>
             </div>
-
-            <div className="footer-column">
-              <h3>Contact</h3>
-              <ul className="contact-list">
-                <li>
-                  <Mail size={16} color="#6c9cff" />
-                  <span>info@legal24.in</span>
-                </li>
-                <li>
-                  <PhoneCall size={16} color="#6c9cff" />
-                  <span>+91 96632 02292</span>
-                </li>
-                <li>
-                  <MapPin size={16} color="#6c9cff" style={{ flexShrink: 0, marginTop: '4px' }} />
-                  <span style={{ lineHeight: '1.4' }}>#51 Chokkanahalli, Yenigadale post, Chintamani Taluk,<br/>Karnataka - 563125</span>
-                </li>
-              </ul>
-            </div>
           </div>
 
         </div>
         
         <div className="footer-bottom">
-          <p>© 2026 Legal24. All rights reserved.</p>
+          <p>© 2026 Legal. All rights reserved.</p>
         </div>
       </footer>
 

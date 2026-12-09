@@ -2,7 +2,7 @@ import React from 'react'
 import { LogOut } from 'lucide-react'
 
 export default function Sidebar({ 
-  brandName = "LEGAL 24", 
+  brandName = "LEGAL", 
   brandSub = "Portal", 
   user, 
   navItems, 
